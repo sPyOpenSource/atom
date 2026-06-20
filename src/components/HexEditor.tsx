@@ -331,18 +331,18 @@ export default function HexEditor({
 
         {/* Matrix Header Columns */}
         <div className="flex pb-2.5 border-b border-slate-900/80 mb-2 font-bold tracking-wider text-slate-500 text-[10px] shrink-0">
-          <div className="w-24">OFFSET</div>
-          <div className="flex-1 flex gap-2">
+          <div className="w-24 shrink-0">OFFSET</div>
+          <div className="flex-1 flex gap-2 shrink-0">
             {[...Array(16)].map((_, i) => (
               <div 
                 key={i} 
-                className={`w-6.5 text-center ${i === 8 ? "pl-2 border-l border-slate-900" : ""}`}
+                className={`w-[26px] shrink-0 text-center ${i === 8 ? "pl-2 border-l border-slate-900" : ""}`}
               >
                 {i.toString(16).toUpperCase().padStart(2, "0")}
               </div>
             ))}
           </div>
-          <div className="w-40 pl-4 border-l border-slate-900">DECODED TEXT ASCII</div>
+          <div className="w-[185px] shrink-0 pl-4 border-l border-slate-900">DECODED TEXT ASCII</div>
         </div>
 
         {/* Rows of Hex */}
@@ -355,12 +355,12 @@ export default function HexEditor({
             rows.map((row) => (
               <div key={row.offset} className="flex items-center hover:bg-slate-900/20 py-0.5 rounded leading-none">
                 {/* 1. Address column */}
-                <div className="w-24 text-slate-500 font-bold tracking-wide select-none">
+                <div className="w-24 shrink-0 text-slate-500 font-bold tracking-wide select-none">
                   {formatOffset(row.offset)}
                 </div>
 
                 {/* 2. Sixteen hex cells */}
-                <div className="flex-1 flex gap-2 font-extrabold select-all">
+                <div className="flex-1 flex gap-2 font-extrabold select-all shrink-0">
                   {[...Array(16)].map((_, colIdx) => {
                     const cellIdx = row.offset + colIdx;
                     const exists = cellIdx < bytes.length;
@@ -370,7 +370,7 @@ export default function HexEditor({
                     const isHovered = hoverIndex === cellIdx;
 
                     if (b === null) {
-                      return <div key={colIdx} className="w-6.5 select-none" />; // Pad missing
+                      return <div key={colIdx} className="w-[26px] shrink-0 select-none" />; // Pad missing
                     }
 
                     return (
@@ -379,7 +379,7 @@ export default function HexEditor({
                         onClick={() => setCursorIdx(cellIdx)}
                         onMouseEnter={() => setHoverIndex(cellIdx)}
                         onMouseLeave={() => setHoverIndex(null)}
-                        className={`w-6.5 text-center py-0.5 rounded cursor-pointer transition select-text leading-none font-mono ${
+                        className={`w-[26px] shrink-0 text-center py-0.5 rounded cursor-pointer transition select-text leading-none font-mono ${
                           isSelected
                             ? "bg-yellow-500 text-slate-950 font-black shadow-md ring-1 ring-yellow-400"
                             : isHighlighted
@@ -399,7 +399,7 @@ export default function HexEditor({
                 </div>
 
                 {/* 3. Text ASCII Columns preview */}
-                <div className="w-40 pl-4 border-l border-slate-900/60 flex items-center gap-0.5 text-slate-400">
+                <div className="w-[185px] shrink-0 pl-4 border-l border-slate-900/60 flex items-center justify-between text-slate-400">
                   {[...Array(16)].map((_, colIdx) => {
                     const cellIdx = row.offset + colIdx;
                     const exists = cellIdx < bytes.length;
@@ -407,7 +407,7 @@ export default function HexEditor({
                     const isSelected = cursorIdx === cellIdx;
                     const isHovered = hoverIndex === cellIdx;
 
-                    if (b === null) return <div key={colIdx} className="w-2.5" />;
+                    if (b === null) return <div key={colIdx} className="w-[10px] shrink-0" />;
 
                     // Determine visual ASCII representation character
                     const representation = b >= 32 && b <= 126 ? String.fromCharCode(b) : ".";
@@ -417,7 +417,7 @@ export default function HexEditor({
                         onClick={() => setCursorIdx(cellIdx)}
                         onMouseEnter={() => setHoverIndex(cellIdx)}
                         onMouseLeave={() => setHoverIndex(null)}
-                        className={`w-2.5 text-center cursor-pointer transition select-text font-mono hover:bg-slate-800 rounded font-semibold ${
+                        className={`w-[10px] shrink-0 text-center cursor-pointer transition select-text font-mono hover:bg-slate-800 rounded font-semibold ${
                           isSelected 
                             ? "text-yellow-400 font-bold scale-110" 
                             : isHovered 
