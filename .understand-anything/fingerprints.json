@@ -1,0 +1,689 @@
+{
+  "version": "1.0.0",
+  "gitCommitHash": "03ae50e409e9489001f89172ec578ec0a6c0bc5d",
+  "generatedAt": "2026-06-30T03:29:30.719Z",
+  "files": {
+    ".understand-anything/.understandignore": {
+      "filePath": ".understand-anything/.understandignore",
+      "contentHash": "a9f508013adf6b7f179e7d114d6ddd97d126ed3657c06a4611112b572ef892d3",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 37,
+      "hasStructuralAnalysis": false
+    },
+    "server.ts": {
+      "filePath": "server.ts",
+      "contentHash": "7bccaa3933033f20ece8b73a03d865ab534bb5e45ccabe713e98783bddb76d0d",
+      "functions": [
+        {
+          "name": "getGeminiClient",
+          "params": [],
+          "returnType": "GoogleGenAI",
+          "exported": false,
+          "lineCount": 16
+        },
+        {
+          "name": "getGitHubHeaders",
+          "params": [
+            "token"
+          ],
+          "exported": false,
+          "lineCount": 8
+        },
+        {
+          "name": "broadcast",
+          "params": [
+            "msg",
+            "excludeWs"
+          ],
+          "exported": false,
+          "lineCount": 8
+        },
+        {
+          "name": "start",
+          "params": [],
+          "exported": false,
+          "lineCount": 21
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "express",
+          "specifiers": [
+            "express"
+          ]
+        },
+        {
+          "source": "http",
+          "specifiers": [
+            "http"
+          ]
+        },
+        {
+          "source": "path",
+          "specifiers": [
+            "path"
+          ]
+        },
+        {
+          "source": "vite",
+          "specifiers": [
+            "createViteServer"
+          ]
+        },
+        {
+          "source": "@google/genai",
+          "specifiers": [
+            "GoogleGenAI"
+          ]
+        },
+        {
+          "source": "ws",
+          "specifiers": [
+            "WebSocketServer",
+            "WebSocket"
+          ]
+        },
+        {
+          "source": "dotenv",
+          "specifiers": [
+            "dotenv"
+          ]
+        }
+      ],
+      "exports": [],
+      "totalLines": 629,
+      "hasStructuralAnalysis": true
+    },
+    "src/App.tsx": {
+      "filePath": "src/App.tsx",
+      "contentHash": "9abdd0b6e6a3b4486bf73badc1ef105932d1332242391b9056cb67d79dee67f9",
+      "functions": [
+        {
+          "name": "App",
+          "params": [],
+          "exported": true,
+          "lineCount": 2020
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "react",
+          "specifiers": [
+            "React",
+            "useState",
+            "useEffect",
+            "useRef"
+          ]
+        },
+        {
+          "source": "lucide-react",
+          "specifiers": [
+            "Menu",
+            "Settings",
+            "HelpCircle",
+            "Terminal",
+            "Sparkles",
+            "ChevronRight",
+            "X",
+            "Search",
+            "Layers",
+            "ChevronDown",
+            "AlertCircle",
+            "AlertTriangle",
+            "Save",
+            "Undo",
+            "Play",
+            "Check",
+            "Compass",
+            "Eye",
+            "RefreshCw",
+            "Code",
+            "ArrowRightLeft",
+            "GitBranch",
+            "Github",
+            "ExternalLink",
+            "Lock",
+            "Globe",
+            "Share2",
+            "Database",
+            "Binary",
+            "FileCode"
+          ]
+        },
+        {
+          "source": "./components/FileTree",
+          "specifiers": [
+            "FileTree"
+          ]
+        },
+        {
+          "source": "./components/CommandPalette",
+          "specifiers": [
+            "CommandPalette"
+          ]
+        },
+        {
+          "source": "./components/SettingsView",
+          "specifiers": [
+            "SettingsView"
+          ]
+        },
+        {
+          "source": "./components/FindReplace",
+          "specifiers": [
+            "FindReplace"
+          ]
+        },
+        {
+          "source": "./components/CircuitPythonConsole",
+          "specifiers": [
+            "CircuitPythonConsole"
+          ]
+        },
+        {
+          "source": "./components/HighlightedEditor",
+          "specifiers": [
+            "HighlightedEditor"
+          ]
+        },
+        {
+          "source": "./components/HexEditor",
+          "specifiers": [
+            "HexEditor"
+          ]
+        },
+        {
+          "source": "./types",
+          "specifiers": [
+            "VirtualFile",
+            "AtomTheme",
+            "AtomPackage",
+            "CommandPaletteAction",
+            "SearchOptions",
+            "LinterMessage",
+            "CollaborativeUser",
+            "ChatMessage"
+          ]
+        }
+      ],
+      "exports": [
+        "App"
+      ],
+      "totalLines": 2179,
+      "hasStructuralAnalysis": true
+    },
+    "src/components/CircuitPythonConsole.tsx": {
+      "filePath": "src/components/CircuitPythonConsole.tsx",
+      "contentHash": "62fc55a926b04b83ce953e6d22d849f38f98d4b8f918dabf4b10fee04d31cd32",
+      "functions": [
+        {
+          "name": "CircuitPythonConsole",
+          "params": [
+            "{ \n  activeFile, \n  files, \n  setFiles,\n  setActiveFilePath \n}"
+          ],
+          "exported": true,
+          "lineCount": 800
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "react",
+          "specifiers": [
+            "React",
+            "useState",
+            "useEffect",
+            "useRef"
+          ]
+        },
+        {
+          "source": "lucide-react",
+          "specifiers": [
+            "Cpu",
+            "Play",
+            "Zap",
+            "RefreshCw",
+            "FileCode",
+            "Trash2",
+            "Wifi",
+            "WifiOff",
+            "AlertCircle",
+            "Info",
+            "X",
+            "Plus",
+            "Download",
+            "BookOpen",
+            "Terminal"
+          ]
+        },
+        {
+          "source": "../types",
+          "specifiers": [
+            "VirtualFile"
+          ]
+        }
+      ],
+      "exports": [
+        "CircuitPythonConsole"
+      ],
+      "totalLines": 828,
+      "hasStructuralAnalysis": true
+    },
+    "src/components/CommandPalette.tsx": {
+      "filePath": "src/components/CommandPalette.tsx",
+      "contentHash": "2018ceca19fa6a346b677c9b3b794621857382147dd9aeea1ed0ddbf98fadb81",
+      "functions": [
+        {
+          "name": "CommandPalette",
+          "params": [
+            "{ isOpen, onClose, actions }"
+          ],
+          "exported": true,
+          "lineCount": 126
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "react",
+          "specifiers": [
+            "React",
+            "useState",
+            "useEffect",
+            "useRef"
+          ]
+        },
+        {
+          "source": "lucide-react",
+          "specifiers": [
+            "Search"
+          ]
+        },
+        {
+          "source": "../types",
+          "specifiers": [
+            "CommandPaletteAction"
+          ]
+        }
+      ],
+      "exports": [
+        "CommandPalette"
+      ],
+      "totalLines": 137,
+      "hasStructuralAnalysis": true
+    },
+    "src/components/FileTree.tsx": {
+      "filePath": "src/components/FileTree.tsx",
+      "contentHash": "d103658624f94e8af09f2ad82dd2d956fbe836640ae6ffcba93f71f929012978",
+      "functions": [
+        {
+          "name": "FileTree",
+          "params": [
+            "{\n  files,\n  activeFilePath,\n  onSelectFile,\n  onCreateFile,\n  onDeleteFile,\n  onRenameFile,\n  onToggleFolder\n}"
+          ],
+          "exported": true,
+          "lineCount": 277
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "react",
+          "specifiers": [
+            "React",
+            "useState"
+          ]
+        },
+        {
+          "source": "lucide-react",
+          "specifiers": [
+            "File",
+            "Folder",
+            "FolderOpen",
+            "ChevronRight",
+            "ChevronDown",
+            "Plus",
+            "FolderPlus",
+            "Trash2",
+            "Edit",
+            "FileCode",
+            "FileJson",
+            "FileText"
+          ]
+        },
+        {
+          "source": "../types",
+          "specifiers": [
+            "VirtualFile"
+          ]
+        }
+      ],
+      "exports": [
+        "FileTree"
+      ],
+      "totalLines": 305,
+      "hasStructuralAnalysis": true
+    },
+    "src/components/FindReplace.tsx": {
+      "filePath": "src/components/FindReplace.tsx",
+      "contentHash": "665a21e6ba938e8a221192e4273e9070280a67d802a61df68df181a1bba18ec7",
+      "functions": [
+        {
+          "name": "FindReplace",
+          "params": [
+            "{\n  options,\n  setOptions,\n  onFindNext,\n  onReplace,\n  onReplaceAll,\n  onClose,\n  matchCount\n}"
+          ],
+          "exported": true,
+          "lineCount": 106
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "react",
+          "specifiers": [
+            "React"
+          ]
+        },
+        {
+          "source": "lucide-react",
+          "specifiers": [
+            "X",
+            "Search",
+            "Replace",
+            "HelpCircle"
+          ]
+        },
+        {
+          "source": "../types",
+          "specifiers": [
+            "SearchOptions"
+          ]
+        }
+      ],
+      "exports": [
+        "FindReplace"
+      ],
+      "totalLines": 121,
+      "hasStructuralAnalysis": true
+    },
+    "src/components/HexEditor.tsx": {
+      "filePath": "src/components/HexEditor.tsx",
+      "contentHash": "f54de87bbb3f6701e93c01a79f1264af8d1ef558b805b9278d6651ae2f4dec4c",
+      "functions": [
+        {
+          "name": "HexEditor",
+          "params": [
+            "{\n  value,\n  onChange,\n  theme,\n  style,\n  fileName\n}"
+          ],
+          "exported": true,
+          "lineCount": 673
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "react",
+          "specifiers": [
+            "React",
+            "useState",
+            "useEffect",
+            "useMemo",
+            "useRef"
+          ]
+        },
+        {
+          "source": "lucide-react",
+          "specifiers": [
+            "Plus",
+            "Trash2",
+            "Search",
+            "Settings",
+            "Sliders",
+            "Database",
+            "Cpu",
+            "RefreshCw",
+            "HelpCircle",
+            "FileCode",
+            "Sparkles",
+            "ChevronRight",
+            "ChevronDown"
+          ]
+        },
+        {
+          "source": "../types",
+          "specifiers": [
+            "AtomTheme"
+          ]
+        }
+      ],
+      "exports": [
+        "HexEditor"
+      ],
+      "totalLines": 700,
+      "hasStructuralAnalysis": true
+    },
+    "src/components/HighlightedEditor.tsx": {
+      "filePath": "src/components/HighlightedEditor.tsx",
+      "contentHash": "44d9cdde180aa0e45447485c89753306f56b04e33276761b1e0949c57f693899",
+      "functions": [
+        {
+          "name": "HighlightedEditor",
+          "params": [
+            "{\n  value,\n  onChange,\n  onSelect,\n  fontFamily,\n  fontSize,\n  tabLength,\n  wordWrap,\n  theme,\n  style,\n  textareaRef,\n  fileName,\n}"
+          ],
+          "exported": true,
+          "lineCount": 277
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "react",
+          "specifiers": [
+            "React",
+            "useEffect",
+            "useRef",
+            "useState"
+          ]
+        },
+        {
+          "source": "prismjs",
+          "specifiers": [
+            "Prism"
+          ]
+        },
+        {
+          "source": "prismjs/components/prism-clike",
+          "specifiers": []
+        },
+        {
+          "source": "prismjs/components/prism-javascript",
+          "specifiers": []
+        },
+        {
+          "source": "prismjs/components/prism-typescript",
+          "specifiers": []
+        },
+        {
+          "source": "prismjs/components/prism-jsx",
+          "specifiers": []
+        },
+        {
+          "source": "prismjs/components/prism-tsx",
+          "specifiers": []
+        },
+        {
+          "source": "prismjs/components/prism-python",
+          "specifiers": []
+        },
+        {
+          "source": "prismjs/components/prism-markup",
+          "specifiers": []
+        },
+        {
+          "source": "prismjs/components/prism-css",
+          "specifiers": []
+        },
+        {
+          "source": "prismjs/components/prism-json",
+          "specifiers": []
+        },
+        {
+          "source": "prismjs/components/prism-bash",
+          "specifiers": []
+        },
+        {
+          "source": "prismjs/components/prism-markdown",
+          "specifiers": []
+        },
+        {
+          "source": "../types",
+          "specifiers": [
+            "AtomTheme"
+          ]
+        }
+      ],
+      "exports": [
+        "HighlightedEditor"
+      ],
+      "totalLines": 310,
+      "hasStructuralAnalysis": true
+    },
+    "src/components/SettingsView.tsx": {
+      "filePath": "src/components/SettingsView.tsx",
+      "contentHash": "3031d6c56b03dfff142ad45298777231ca74ce7c2b820cdb4fc7719e36f063b5",
+      "functions": [
+        {
+          "name": "SettingsView",
+          "params": [
+            "{\n  theme,\n  setTheme,\n  packages,\n  onTogglePackage,\n  onInstallPackage,\n  fontFamily,\n  setFontFamily,\n  fontSize,\n  setFontSize,\n  tabLength,\n  setTabLength,\n  wordWrap,\n  setWordWrap\n}"
+          ],
+          "exported": true,
+          "lineCount": 394
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "react",
+          "specifiers": [
+            "React",
+            "useState"
+          ]
+        },
+        {
+          "source": "lucide-react",
+          "specifiers": [
+            "Settings",
+            "Paintbrush",
+            "Package",
+            "Download",
+            "ToggleLeft",
+            "ToggleRight",
+            "Search",
+            "Sliders",
+            "Heart",
+            "ExternalLink",
+            "Info"
+          ]
+        },
+        {
+          "source": "../types",
+          "specifiers": [
+            "AtomTheme",
+            "AtomPackage"
+          ]
+        }
+      ],
+      "exports": [
+        "SettingsView"
+      ],
+      "totalLines": 427,
+      "hasStructuralAnalysis": true
+    },
+    "src/main.tsx": {
+      "filePath": "src/main.tsx",
+      "contentHash": "5580d48b0fec68698a113d45a640b88d479dc35eb1f4b87c51f67c6cc81cee9b",
+      "functions": [],
+      "classes": [],
+      "imports": [
+        {
+          "source": "react",
+          "specifiers": [
+            "StrictMode"
+          ]
+        },
+        {
+          "source": "react-dom/client",
+          "specifiers": [
+            "createRoot"
+          ]
+        },
+        {
+          "source": "./App.tsx",
+          "specifiers": [
+            "App"
+          ]
+        },
+        {
+          "source": "./index.css",
+          "specifiers": []
+        }
+      ],
+      "exports": [],
+      "totalLines": 11,
+      "hasStructuralAnalysis": true
+    },
+    "src/types.ts": {
+      "filePath": "src/types.ts",
+      "contentHash": "98bdb14886c4194b9b2fef9f0c716429df1f7fe1f57df45e6430901bcbdefc70",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 59,
+      "hasStructuralAnalysis": true
+    },
+    "vite.config.ts": {
+      "filePath": "vite.config.ts",
+      "contentHash": "c7b7cc4b3a6b6a08f0a4fb916bb4d4e41804d5767611bce43d4c1ad53a198192",
+      "functions": [],
+      "classes": [],
+      "imports": [
+        {
+          "source": "@tailwindcss/vite",
+          "specifiers": [
+            "tailwindcss"
+          ]
+        },
+        {
+          "source": "@vitejs/plugin-react",
+          "specifiers": [
+            "react"
+          ]
+        },
+        {
+          "source": "path",
+          "specifiers": [
+            "path"
+          ]
+        },
+        {
+          "source": "vite",
+          "specifiers": [
+            "defineConfig"
+          ]
+        }
+      ],
+      "exports": [],
+      "totalLines": 23,
+      "hasStructuralAnalysis": true
+    }
+  }
+}

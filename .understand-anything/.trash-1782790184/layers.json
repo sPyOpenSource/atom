@@ -1,0 +1,32 @@
+[
+  {
+    "id": "layer:infrastructure",
+    "name": "Infrastructure",
+    "description": "Build tool configuration, compiler options, environment templates, and project metadata",
+    "nodeIds": ["config:tsconfig.json", "config:package.json", "config:metadata.json", "config:.env.example", "file:vite.config.ts"]
+  },
+  {
+    "id": "layer:backend",
+    "name": "Backend",
+    "description": "Express server with API proxy endpoints, WebSocket communication, and Gemini/GitHub API integration",
+    "nodeIds": ["file:server.ts", "service:server.ts"]
+  },
+  {
+    "id": "layer:application-shell",
+    "name": "Application Shell",
+    "description": "React entry point, root App component, shared type definitions, and global styles",
+    "nodeIds": ["file:src/main.tsx", "file:src/App.tsx", "file:src/types.ts", "file:src/index.css"]
+  },
+  {
+    "id": "layer:ui-components",
+    "name": "UI Components",
+    "description": "Feature-oriented React components: editor, file tree, command palette, console, find/replace, hex editor, settings",
+    "nodeIds": ["file:src/components/HighlightedEditor.tsx", "file:src/components/FileTree.tsx", "file:src/components/CommandPalette.tsx", "file:src/components/CircuitPythonConsole.tsx", "file:src/components/FindReplace.tsx", "file:src/components/HexEditor.tsx", "file:src/components/SettingsView.tsx"]
+  },
+  {
+    "id": "layer:documentation",
+    "name": "Documentation",
+    "description": "Project documentation and setup instructions",
+    "nodeIds": ["document:README.md"]
+  }
+]

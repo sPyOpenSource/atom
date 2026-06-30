@@ -1,0 +1,156 @@
+{
+  "nodes": [
+    {
+      "id": "config:.env.example",
+      "label": ".env.example",
+      "type": "config",
+      "file": ".env.example",
+      "summary": "Environment variable template for the Atom IDE app. Defines GEMINI_API_KEY (Gemini AI API access), APP_URL (Cloud Run service URL for OAuth/callbacks), GITHUB_CLIENT_ID and GITHUB_CLIENT_SECRET (GitHub OAuth integration). AI Studio auto-injects GEMINI_API_KEY and APP_URL at runtime.",
+      "language": "config",
+      "fileCategory": "config"
+    },
+    {
+      "id": "config:.env.example:GEMINI_API_KEY",
+      "label": "GEMINI_API_KEY",
+      "type": "variable",
+      "file": ".env.example",
+      "summary": "Required API key for Gemini AI calls, auto-injected by AI Studio at runtime from user secrets."
+    },
+    {
+      "id": "config:.env.example:APP_URL",
+      "label": "APP_URL",
+      "type": "variable",
+      "file": ".env.example",
+      "summary": "Hosting URL for the applet, auto-injected by AI Studio with the Cloud Run service URL. Used for self-referential links, OAuth callbacks, and API endpoints."
+    },
+    {
+      "id": "config:.env.example:GITHUB_CLIENT_ID",
+      "label": "GITHUB_CLIENT_ID",
+      "type": "variable",
+      "file": ".env.example",
+      "summary": "GitHub OAuth client ID for real GitHub integration. Registered with callback URL: <APP_URL>/auth/github/callback."
+    },
+    {
+      "id": "config:.env.example:GITHUB_CLIENT_SECRET",
+      "label": "GITHUB_CLIENT_SECRET",
+      "type": "variable",
+      "file": ".env.example",
+      "summary": "GitHub OAuth client secret for real GitHub integration. Paired with GITHUB_CLIENT_ID."
+    },
+    {
+      "id": "document:README.md",
+      "label": "README.md",
+      "type": "document",
+      "file": "README.md",
+      "summary": "Project README with instructions to run the AI Studio app locally. Lists Node.js as prerequisite, steps: npm install, set GEMINI_API_KEY in .env.local, npm run dev. Links to AI Studio app page.",
+      "language": "markdown",
+      "fileCategory": "docs"
+    },
+    {
+      "id": "index.html",
+      "label": "index.html",
+      "type": "file",
+      "file": "index.html",
+      "summary": "Vite entry HTML page. Mounts the React app at #root div and loads /src/main.tsx as a module script. Title: 'My Google AI Studio App'.",
+      "language": "html",
+      "fileCategory": "markup"
+    },
+    {
+      "id": "config:metadata.json",
+      "label": "metadata.json",
+      "type": "config",
+      "file": "metadata.json",
+      "summary": "AI Studio app metadata. Name: 'Atom IDE'. Describes a high-fidelity Atom IDE clone with interactive file system, multi-tab layout, command palette, CircuitPython workspace visualizer, Web Serial REPL, and AI Coding Copilot powered by Gemini. Declares MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API capability.",
+      "language": "json",
+      "fileCategory": "config"
+    },
+    {
+      "id": "config:package.json",
+      "label": "package.json",
+      "type": "config",
+      "file": "package.json",
+      "summary": "NPM package manifest for 'react-example' (v0.0.0, ESM). Scripts: dev (tsx server.ts), build (vite build + esbuild server.ts), start (node dist/server.cjs), clean, lint (tsc --noEmit). Key deps: @google/genai, express, react, react-dom, ws, prismjs, lucide-react, motion, tailwindcss. Dev deps: typescript, esbuild, tsx, tailwindcss v4.",
+      "language": "json",
+      "fileCategory": "config"
+    },
+    {
+      "id": "config:tsconfig.json",
+      "label": "tsconfig.json",
+      "type": "config",
+      "file": "tsconfig.json",
+      "summary": "TypeScript config targeting ES2022 with ESNext modules, bundler module resolution, react-jsx transform. Enables experimental decorators, isolated modules, allowJs. Path alias @/* maps to project root. No emit (Vite handles bundling). Includes DOM and DOM.Iterable libs.",
+      "language": "json",
+      "fileCategory": "config"
+    }
+  ],
+  "edges": [
+    {
+      "source": "config:.env.example",
+      "target": "config:.env.example:GEMINI_API_KEY",
+      "type": "contains"
+    },
+    {
+      "source": "config:.env.example",
+      "target": "config:.env.example:APP_URL",
+      "type": "contains"
+    },
+    {
+      "source": "config:.env.example",
+      "target": "config:.env.example:GITHUB_CLIENT_ID",
+      "type": "contains"
+    },
+    {
+      "source": "config:.env.example",
+      "target": "config:.env.example:GITHUB_CLIENT_SECRET",
+      "type": "contains"
+    },
+    {
+      "source": "config:.env.example:APP_URL",
+      "target": "config:.env.example:GITHUB_CLIENT_ID",
+      "type": "related",
+      "summary": "APP_URL is used in the GitHub OAuth callback URL: <APP_URL>/auth/github/callback"
+    },
+    {
+      "source": "document:README.md",
+      "target": "config:.env.example",
+      "type": "documents",
+      "summary": "README references .env.local for GEMINI_API_KEY, which follows the .env.example template"
+    },
+    {
+      "source": "document:README.md",
+      "target": "config:.env.example:GEMINI_API_KEY",
+      "type": "documents",
+      "summary": "README instructs users to set GEMINI_API_KEY in .env.local"
+    },
+    {
+      "source": "index.html",
+      "target": "src/main.tsx",
+      "type": "routes",
+      "summary": "index.html loads /src/main.tsx as the application entry point module script"
+    },
+    {
+      "source": "config:metadata.json",
+      "target": "config:.env.example:GEMINI_API_KEY",
+      "type": "depends_on",
+      "summary": "metadata.json declares MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API which requires GEMINI_API_KEY"
+    },
+    {
+      "source": "config:package.json",
+      "target": "config:tsconfig.json",
+      "type": "configures",
+      "summary": "package.json lint script runs tsc --noEmit which uses tsconfig.json settings"
+    },
+    {
+      "source": "config:package.json",
+      "target": "config:.env.example",
+      "type": "configures",
+      "summary": "package.json depends on dotenv for loading .env variables defined in .env.example"
+    },
+    {
+      "source": "config:tsconfig.json",
+      "target": "index.html",
+      "type": "configures",
+      "summary": "tsconfig.json jsx: react-jsx and DOM libs configure compilation for the React app mounted in index.html"
+    }
+  ]
+}

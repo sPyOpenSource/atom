@@ -1,0 +1,1923 @@
+{
+  "version": "1.0.0",
+  "project": {
+    "name": "react-example",
+    "languages": [
+      "typescript",
+      "json",
+      "html",
+      "css",
+      "markdown",
+      "config"
+    ],
+    "frameworks": [
+      "react",
+      "express",
+      "vite"
+    ],
+    "description": "An AI Studio app built with React, Vite, TypeScript, Tailwind CSS, Express, and Gemini API.",
+    "analyzedAt": "2026-06-30T03:27:31Z",
+    "gitCommitHash": "03ae50e409e9489001f89172ec578ec0a6c0bc5d"
+  },
+  "nodes": [
+    {
+      "id": "config:.env.example",
+      "name": ".env.example",
+      "type": "config",
+      "file": ".env.example",
+      "summary": "Environment variable template for the Atom IDE app. Defines GEMINI_API_KEY (Gemini AI API access), APP_URL (Cloud Run service URL for OAuth/callbacks), GITHUB_CLIENT_ID and GITHUB_CLIENT_SECRET (GitHub OAuth integration). AI Studio auto-injects GEMINI_API_KEY and APP_URL at runtime.",
+      "tags": [
+        "untagged"
+      ],
+      "language": "config",
+      "fileCategory": "config",
+      "complexity": "moderate"
+    },
+    {
+      "id": "config:.env.example:GEMINI_API_KEY",
+      "name": "GEMINI_API_KEY",
+      "type": "property",
+      "file": ".env.example",
+      "summary": "Required API key for Gemini AI calls, auto-injected by AI Studio at runtime from user secrets.",
+      "tags": [
+        "untagged"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "config:.env.example:APP_URL",
+      "name": "APP_URL",
+      "type": "property",
+      "file": ".env.example",
+      "summary": "Hosting URL for the applet, auto-injected by AI Studio with the Cloud Run service URL. Used for self-referential links, OAuth callbacks, and API endpoints.",
+      "tags": [
+        "untagged"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "config:.env.example:GITHUB_CLIENT_ID",
+      "name": "GITHUB_CLIENT_ID",
+      "type": "property",
+      "file": ".env.example",
+      "summary": "GitHub OAuth client ID for real GitHub integration. Registered with callback URL: <APP_URL>/auth/github/callback.",
+      "tags": [
+        "untagged"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "config:.env.example:GITHUB_CLIENT_SECRET",
+      "name": "GITHUB_CLIENT_SECRET",
+      "type": "property",
+      "file": ".env.example",
+      "summary": "GitHub OAuth client secret for real GitHub integration. Paired with GITHUB_CLIENT_ID.",
+      "tags": [
+        "untagged"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "document:README.md",
+      "name": "README.md",
+      "type": "document",
+      "file": "README.md",
+      "summary": "Project README with instructions to run the AI Studio app locally. Lists Node.js as prerequisite, steps: npm install, set GEMINI_API_KEY in .env.local, npm run dev. Links to AI Studio app page.",
+      "tags": [
+        "untagged"
+      ],
+      "language": "markdown",
+      "fileCategory": "docs",
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:index.html",
+      "name": "index.html",
+      "type": "file",
+      "file": "index.html",
+      "summary": "Vite entry HTML page. Mounts the React app at #root div and loads /src/main.tsx as a module script. Title: 'My Google AI Studio App'.",
+      "tags": [
+        "untagged"
+      ],
+      "language": "html",
+      "fileCategory": "markup",
+      "complexity": "moderate"
+    },
+    {
+      "id": "config:metadata.json",
+      "name": "metadata.json",
+      "type": "config",
+      "file": "metadata.json",
+      "summary": "AI Studio app metadata. Name: 'Atom IDE'. Describes a high-fidelity Atom IDE clone with interactive file system, multi-tab layout, command palette, CircuitPython workspace visualizer, Web Serial REPL, and AI Coding Copilot powered by Gemini. Declares MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API capability.",
+      "tags": [
+        "untagged"
+      ],
+      "language": "json",
+      "fileCategory": "config",
+      "complexity": "moderate"
+    },
+    {
+      "id": "config:package.json",
+      "name": "package.json",
+      "type": "config",
+      "file": "package.json",
+      "summary": "NPM package manifest for 'react-example' (v0.0.0, ESM). Scripts: dev (tsx server.ts), build (vite build + esbuild server.ts), start (node dist/server.cjs), clean, lint (tsc --noEmit). Key deps: @google/genai, express, react, react-dom, ws, prismjs, lucide-react, motion, tailwindcss. Dev deps: typescript, esbuild, tsx, tailwindcss v4.",
+      "tags": [
+        "untagged"
+      ],
+      "language": "json",
+      "fileCategory": "config",
+      "complexity": "moderate"
+    },
+    {
+      "id": "config:tsconfig.json",
+      "name": "tsconfig.json",
+      "type": "config",
+      "file": "tsconfig.json",
+      "summary": "TypeScript config targeting ES2022 with ESNext modules, bundler module resolution, react-jsx transform. Enables experimental decorators, isolated modules, allowJs. Path alias @/* maps to project root. No emit (Vite handles bundling). Includes DOM and DOM.Iterable libs.",
+      "tags": [
+        "untagged"
+      ],
+      "language": "json",
+      "fileCategory": "config",
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:server.ts",
+      "language": "typescript",
+      "name": "server.ts",
+      "path": "server.ts",
+      "summary": "Express server with Gemini AI copilot endpoints, GitHub OAuth proxy, WebSocket real-time collaboration, and Vite dev middleware",
+      "tags": [
+        "express-server",
+        "backend",
+        "websocket"
+      ],
+      "type": "file",
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:server.ts:getGeminiClient",
+      "name": "getGeminiClient",
+      "path": "server.ts",
+      "summary": "Lazy-initializes and returns the GoogleGenAI client singleton",
+      "tags": [
+        "gemini-ai"
+      ],
+      "type": "function",
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:server.ts:getGitHubHeaders",
+      "name": "getGitHubHeaders",
+      "path": "server.ts",
+      "summary": "Constructs authorization headers for GitHub API proxy requests",
+      "tags": [
+        "github-api"
+      ],
+      "type": "function",
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:server.ts:broadcast",
+      "name": "broadcast",
+      "path": "server.ts",
+      "summary": "Broadcasts a JSON message to all connected WebSocket clients except the sender",
+      "tags": [
+        "websocket"
+      ],
+      "type": "function",
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:server.ts:start",
+      "name": "start",
+      "path": "server.ts",
+      "summary": "Bootstraps Vite dev middleware or static production serving and starts the HTTP server on port 3000",
+      "tags": [
+        "server-lifecycle"
+      ],
+      "type": "function",
+      "complexity": "moderate"
+    },
+    {
+      "id": "endpoint:server.ts:POST__/api/copilot/chat",
+      "name": "POST /api/copilot/chat",
+      "path": "server.ts",
+      "summary": "AI Copilot chat endpoint that proxies messages to Gemini API for code assistance",
+      "tags": [
+        "express-endpoint",
+        "gemini-ai",
+        "copilot"
+      ],
+      "type": "endpoint",
+      "complexity": "moderate"
+    },
+    {
+      "id": "endpoint:server.ts:POST__/api/copilot/autofix",
+      "name": "POST /api/copilot/autofix",
+      "path": "server.ts",
+      "summary": "AI autofix endpoint that sends file content and error details to Gemini for automated code repair",
+      "tags": [
+        "express-endpoint",
+        "gemini-ai",
+        "copilot"
+      ],
+      "type": "endpoint",
+      "complexity": "moderate"
+    },
+    {
+      "id": "endpoint:server.ts:GET__/api/auth/github/url",
+      "name": "GET /api/auth/github/url",
+      "path": "server.ts",
+      "summary": "Returns the GitHub OAuth authorization URL or demo mode fallback",
+      "tags": [
+        "express-endpoint",
+        "oauth",
+        "github"
+      ],
+      "type": "endpoint",
+      "complexity": "moderate"
+    },
+    {
+      "id": "endpoint:server.ts:GET__/auth/github/callback",
+      "name": "GET /auth/github/callback",
+      "path": "server.ts",
+      "summary": "GitHub OAuth callback handler that exchanges auth codes for access tokens",
+      "tags": [
+        "express-endpoint",
+        "oauth",
+        "github"
+      ],
+      "type": "endpoint",
+      "complexity": "moderate"
+    },
+    {
+      "id": "endpoint:server.ts:GET__/api/github/user",
+      "name": "GET /api/github/user",
+      "path": "server.ts",
+      "summary": "Proxies requests to GitHub API for authenticated user profile data",
+      "tags": [
+        "express-endpoint",
+        "github-api-proxy"
+      ],
+      "type": "endpoint",
+      "complexity": "moderate"
+    },
+    {
+      "id": "endpoint:server.ts:GET__/api/github/repos",
+      "name": "GET /api/github/repos",
+      "path": "server.ts",
+      "summary": "Proxies requests to GitHub API for the authenticated users repository list",
+      "tags": [
+        "express-endpoint",
+        "github-api-proxy"
+      ],
+      "type": "endpoint",
+      "complexity": "moderate"
+    },
+    {
+      "id": "endpoint:server.ts:POST__/api/github/gists",
+      "name": "POST /api/github/gists",
+      "path": "server.ts",
+      "summary": "Proxies requests to GitHub API to create new gists",
+      "tags": [
+        "express-endpoint",
+        "github-api-proxy"
+      ],
+      "type": "endpoint",
+      "complexity": "moderate"
+    },
+    {
+      "id": "endpoint:server.ts:POST__/api/github/push",
+      "name": "POST /api/github/push",
+      "path": "server.ts",
+      "summary": "Proxies requests to GitHub API to commit and push file content to a repository",
+      "tags": [
+        "express-endpoint",
+        "github-api-proxy"
+      ],
+      "type": "endpoint",
+      "complexity": "moderate"
+    },
+    {
+      "id": "service:server.ts:WebSocketServer",
+      "name": "WebSocketServer",
+      "path": "server.ts",
+      "summary": "WebSocket server on /ws path handling user presence, file sync, and chat messages",
+      "tags": [
+        "websocket",
+        "real-time-collaboration"
+      ],
+      "type": "service",
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:src/App.tsx",
+      "language": "typescript",
+      "name": "App.tsx",
+      "path": "src/App.tsx",
+      "summary": "Root application component managing all IDE state: files, editor, themes, AI copilot, GitHub integration, WebSocket collaboration, diagnostics, and command palette",
+      "tags": [
+        "react-component",
+        "main-app",
+        "state-management"
+      ],
+      "type": "file",
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:src/App.tsx:App",
+      "name": "App",
+      "path": "src/App.tsx",
+      "summary": "Main App React component - the root of the Atom IDE clone UI",
+      "tags": [
+        "react-component"
+      ],
+      "type": "class",
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/App.tsx:performLinter",
+      "name": "performLinter",
+      "path": "src/App.tsx",
+      "summary": "Offline linter that checks JS/HTML/Python files for common syntax and style issues",
+      "tags": [
+        "linter",
+        "diagnostics"
+      ],
+      "type": "function",
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/App.tsx:handleFormatCode",
+      "name": "handleFormatCode",
+      "path": "src/App.tsx",
+      "summary": "Elementary code beautifier that re-indents JS/JSON/CSS content",
+      "tags": [
+        "code-formatting"
+      ],
+      "type": "function",
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/App.tsx:handleSendCopilotMessage",
+      "name": "handleSendCopilotMessage",
+      "path": "src/App.tsx",
+      "summary": "Sends user messages to the /api/copilot/chat endpoint and appends AI responses",
+      "tags": [
+        "gemini-ai",
+        "copilot"
+      ],
+      "type": "function",
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/App.tsx:handleAutoFixDiagnostic",
+      "name": "handleAutoFixDiagnostic",
+      "path": "src/App.tsx",
+      "summary": "Sends linter diagnostics to /api/copilot/autofix endpoint for Gemini-powered auto-repair",
+      "tags": [
+        "gemini-ai",
+        "copilot",
+        "autofix"
+      ],
+      "type": "function",
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/App.tsx:handleConnectGitHub",
+      "name": "handleConnectGitHub",
+      "path": "src/App.tsx",
+      "summary": "Initiates GitHub OAuth flow by fetching auth URL and opening popup window",
+      "tags": [
+        "oauth",
+        "github"
+      ],
+      "type": "function",
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/App.tsx:handlePushActiveFile",
+      "name": "handlePushActiveFile",
+      "path": "src/App.tsx",
+      "summary": "Pushes the active file content to the selected GitHub repository via /api/github/push",
+      "tags": [
+        "github",
+        "git-push"
+      ],
+      "type": "function",
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/App.tsx:handlePublishGist",
+      "name": "handlePublishGist",
+      "path": "src/App.tsx",
+      "summary": "Publishes the active file as a GitHub Gist via /api/github/gists",
+      "tags": [
+        "github",
+        "gist"
+      ],
+      "type": "function",
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/App.tsx:handleDisconnectGitHub",
+      "name": "handleDisconnectGitHub",
+      "path": "src/App.tsx",
+      "summary": "Removes the GitHub token from localStorage and clears GitHub state",
+      "tags": [
+        "github"
+      ],
+      "type": "function",
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/App.tsx:getThemeStyles",
+      "name": "getThemeStyles",
+      "path": "src/App.tsx",
+      "summary": "Returns Tailwind CSS class mappings for the active IDE theme",
+      "tags": [
+        "theming"
+      ],
+      "type": "function",
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/App.tsx:getCommandPaletteActions",
+      "name": "getCommandPaletteActions",
+      "path": "src/App.tsx",
+      "summary": "Generates the list of available command palette actions dynamically including open files",
+      "tags": [
+        "command-palette"
+      ],
+      "type": "function",
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/App.tsx:handleFindNext",
+      "name": "handleFindNext",
+      "path": "src/App.tsx",
+      "summary": "Finds the next match for the current search query in the active file",
+      "tags": [
+        "find-replace"
+      ],
+      "type": "function",
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/App.tsx:handleReplace",
+      "name": "handleReplace",
+      "path": "src/App.tsx",
+      "summary": "Replaces the first match of the find query with the replacement text",
+      "tags": [
+        "find-replace"
+      ],
+      "type": "function",
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/App.tsx:handleReplaceAll",
+      "name": "handleReplaceAll",
+      "path": "src/App.tsx",
+      "summary": "Replaces all matches of the find query with the replacement text",
+      "tags": [
+        "find-replace"
+      ],
+      "type": "function",
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/App.tsx:handleContentChange",
+      "name": "handleContentChange",
+      "path": "src/App.tsx",
+      "summary": "Updates file content in state and broadcasts the change via WebSocket",
+      "tags": [
+        "editor",
+        "websocket"
+      ],
+      "type": "function",
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/App.tsx:isBinaryFile",
+      "name": "isBinaryFile",
+      "path": "src/App.tsx",
+      "summary": "Detects binary files by extension or by scanning for null/control characters in content",
+      "tags": [
+        "editor",
+        "binary-detection"
+      ],
+      "type": "function",
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/App.tsx:handleInstallPackage",
+      "name": "handleInstallPackage",
+      "path": "src/App.tsx",
+      "summary": "Simulates installing an Atom package by adding it to the packages state array",
+      "tags": [
+        "package-manager"
+      ],
+      "type": "function",
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:src/components/CircuitPythonConsole.tsx",
+      "language": "typescript",
+      "name": "CircuitPythonConsole.tsx",
+      "path": "src/components/CircuitPythonConsole.tsx",
+      "summary": "CircuitPython console with virtual board simulator, Web Serial API hardware connection, REPL, library manager, and code templates",
+      "tags": [
+        "react-component",
+        "circuitpython",
+        "serial",
+        "simulation"
+      ],
+      "type": "file",
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:src/components/CircuitPythonConsole.tsx:CircuitPythonConsole",
+      "name": "CircuitPythonConsole",
+      "path": "src/components/CircuitPythonConsole.tsx",
+      "summary": "React component for CircuitPython console with simulator/hardware modes, REPL, and microcontroller board visualization",
+      "tags": [
+        "react-component",
+        "circuitpython"
+      ],
+      "type": "class",
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/components/CircuitPythonConsole.tsx:runSimulatedScript",
+      "name": "runSimulatedScript",
+      "path": "src/components/CircuitPythonConsole.tsx",
+      "summary": "Parses and simulates CircuitPython code line-by-line, updating NeoPixel/LED states and printing output",
+      "tags": [
+        "circuitpython",
+        "simulator"
+      ],
+      "type": "function",
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/components/CircuitPythonConsole.tsx:connectHardwarePort",
+      "name": "connectHardwarePort",
+      "path": "src/components/CircuitPythonConsole.tsx",
+      "summary": "Opens a Web Serial connection to a physical CircuitPython board at 115200 baud",
+      "tags": [
+        "web-serial",
+        "hardware"
+      ],
+      "type": "function",
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/components/CircuitPythonConsole.tsx:readSerialLoop",
+      "name": "readSerialLoop",
+      "path": "src/components/CircuitPythonConsole.tsx",
+      "summary": "Continuously reads incoming serial data from the connected hardware port",
+      "tags": [
+        "web-serial"
+      ],
+      "type": "function",
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/components/CircuitPythonConsole.tsx:disconnectHardwarePort",
+      "name": "disconnectHardwarePort",
+      "path": "src/components/CircuitPythonConsole.tsx",
+      "summary": "Closes the Web Serial port and releases reader/writer locks",
+      "tags": [
+        "web-serial"
+      ],
+      "type": "function",
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/components/CircuitPythonConsole.tsx:handleSendRepl",
+      "name": "handleSendRepl",
+      "path": "src/components/CircuitPythonConsole.tsx",
+      "summary": "Sends REPL input to hardware serial or interprets basic Python commands in simulator mode",
+      "tags": [
+        "repl"
+      ],
+      "type": "function",
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/components/CircuitPythonConsole.tsx:installVirtualLib",
+      "name": "installVirtualLib",
+      "path": "src/components/CircuitPythonConsole.tsx",
+      "summary": "Installs a virtual CircuitPython library file/folder into the /lib/ directory",
+      "tags": [
+        "circuitpython",
+        "library-manager"
+      ],
+      "type": "function",
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/components/CircuitPythonConsole.tsx:loadCPTemplate",
+      "name": "loadCPTemplate",
+      "path": "src/components/CircuitPythonConsole.tsx",
+      "summary": "Loads a CircuitPython template into /code.py in the virtual file system",
+      "tags": [
+        "circuitpython",
+        "templates"
+      ],
+      "type": "function",
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:src/components/CommandPalette.tsx",
+      "language": "typescript",
+      "name": "CommandPalette.tsx",
+      "path": "src/components/CommandPalette.tsx",
+      "summary": "Command palette overlay component with keyword search, keyboard navigation, and action execution",
+      "tags": [
+        "react-component",
+        "command-palette"
+      ],
+      "type": "file",
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:src/components/CommandPalette.tsx:CommandPalette",
+      "name": "CommandPalette",
+      "path": "src/components/CommandPalette.tsx",
+      "summary": "React component for VS Code/Atom-style command palette with search filtering and keyboard navigation",
+      "tags": [
+        "react-component",
+        "command-palette"
+      ],
+      "type": "class",
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:src/components/FileTree.tsx",
+      "language": "typescript",
+      "name": "FileTree.tsx",
+      "path": "src/components/FileTree.tsx",
+      "summary": "Hierarchical file tree component with CRUD operations, rename, folder toggling, and file type icons",
+      "tags": [
+        "react-component",
+        "file-tree"
+      ],
+      "type": "file",
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:src/components/FileTree.tsx:FileTree",
+      "name": "FileTree",
+      "path": "src/components/FileTree.tsx",
+      "summary": "React component for sidebar project file tree with create, rename, delete, and folder expand/collapse",
+      "tags": [
+        "react-component",
+        "file-tree"
+      ],
+      "type": "class",
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/components/FileTree.tsx:getChildren",
+      "name": "getChildren",
+      "path": "src/components/FileTree.tsx",
+      "summary": "Filters and sorts immediate children of a directory path in the virtual file system",
+      "tags": [
+        "file-tree"
+      ],
+      "type": "function",
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/components/FileTree.tsx:getFileIcon",
+      "name": "getFileIcon",
+      "path": "src/components/FileTree.tsx",
+      "summary": "Returns the appropriate Lucide icon component based on file extension",
+      "tags": [
+        "file-tree",
+        "ui-icons"
+      ],
+      "type": "function",
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:src/components/FindReplace.tsx",
+      "language": "typescript",
+      "name": "FindReplace.tsx",
+      "path": "src/components/FindReplace.tsx",
+      "summary": "Find and Replace toolbar component with case/whole-word toggles and match counter",
+      "tags": [
+        "react-component",
+        "find-replace"
+      ],
+      "type": "file",
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:src/components/FindReplace.tsx:FindReplace",
+      "name": "FindReplace",
+      "path": "src/components/FindReplace.tsx",
+      "summary": "React component for the Find and Replace bar with find next, replace, and replace all controls",
+      "tags": [
+        "react-component",
+        "find-replace"
+      ],
+      "type": "class",
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:src/components/HexEditor.tsx",
+      "language": "typescript",
+      "name": "HexEditor.tsx",
+      "path": "src/components/HexEditor.tsx",
+      "summary": "Binary hex editor with hex grid display, struct decoder, byte-level editing, pattern search, and binary preset generators",
+      "tags": [
+        "react-component",
+        "hex-editor",
+        "binary"
+      ],
+      "type": "file",
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:src/components/HexEditor.tsx:HexEditor",
+      "name": "HexEditor",
+      "path": "src/components/HexEditor.tsx",
+      "summary": "React component for hex/binary editing with address display, hex cells, ASCII preview, and struct inspector",
+      "tags": [
+        "react-component",
+        "hex-editor",
+        "binary"
+      ],
+      "type": "class",
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/components/HexEditor.tsx:buildBinaryPreset",
+      "name": "buildBinaryPreset",
+      "path": "src/components/HexEditor.tsx",
+      "summary": "Generates preset binary payloads (WASM, PNG, ELF, zeros, noise) for testing the hex editor",
+      "tags": [
+        "binary",
+        "presets"
+      ],
+      "type": "function",
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/components/HexEditor.tsx:executeSearch",
+      "name": "executeSearch",
+      "path": "src/components/HexEditor.tsx",
+      "summary": "Searches for byte patterns in hex or text mode and highlights matching offsets",
+      "tags": [
+        "hex-editor",
+        "search"
+      ],
+      "type": "function",
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/components/HexEditor.tsx:modifyByteAt",
+      "name": "modifyByteAt",
+      "path": "src/components/HexEditor.tsx",
+      "summary": "Modifies a byte value at a specific offset in the binary content",
+      "tags": [
+        "hex-editor",
+        "byte-editing"
+      ],
+      "type": "function",
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/components/HexEditor.tsx:saveBytes",
+      "name": "saveBytes",
+      "path": "src/components/HexEditor.tsx",
+      "summary": "Converts a Uint8Array back to a string and calls onChange to persist edits",
+      "tags": [
+        "hex-editor"
+      ],
+      "type": "function",
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:src/components/HighlightedEditor.tsx",
+      "language": "typescript",
+      "name": "HighlightedEditor.tsx",
+      "path": "src/components/HighlightedEditor.tsx",
+      "summary": "Code editor with Prism.js syntax highlighting, overlay textarea, synchronized scrolling, and theme-aware token styles",
+      "tags": [
+        "react-component",
+        "syntax-highlighting",
+        "prism"
+      ],
+      "type": "file",
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:src/components/HighlightedEditor.tsx:HighlightedEditor",
+      "name": "HighlightedEditor",
+      "path": "src/components/HighlightedEditor.tsx",
+      "summary": "React component for syntax-highlighted code editing using Prism.js with transparent textarea overlay",
+      "tags": [
+        "react-component",
+        "syntax-highlighting"
+      ],
+      "type": "class",
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/components/HighlightedEditor.tsx:getPrismLanguage",
+      "name": "getPrismLanguage",
+      "path": "src/components/HighlightedEditor.tsx",
+      "summary": "Detects the appropriate Prism grammar and language name from a file extension",
+      "tags": [
+        "syntax-highlighting",
+        "prism"
+      ],
+      "type": "function",
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/components/HighlightedEditor.tsx:getCaretColor",
+      "name": "getCaretColor",
+      "path": "src/components/HighlightedEditor.tsx",
+      "summary": "Returns the cursor caret color for the current editor theme",
+      "tags": [
+        "theming"
+      ],
+      "type": "function",
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/components/HighlightedEditor.tsx:getTokenStyles",
+      "name": "getTokenStyles",
+      "path": "src/components/HighlightedEditor.tsx",
+      "summary": "Returns CSS rules for Prism token colors matched to the current Atom theme",
+      "tags": [
+        "theming",
+        "syntax-highlighting"
+      ],
+      "type": "function",
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:src/components/SettingsView.tsx",
+      "language": "typescript",
+      "name": "SettingsView.tsx",
+      "path": "src/components/SettingsView.tsx",
+      "summary": "Settings panel with tabs for core editor config, theme selection, package management, and package installation",
+      "tags": [
+        "react-component",
+        "settings"
+      ],
+      "type": "file",
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:src/components/SettingsView.tsx:SettingsView",
+      "name": "SettingsView",
+      "path": "src/components/SettingsView.tsx",
+      "summary": "React component for the Atom settings panel with Core, Themes, Packages, and Install tabs",
+      "tags": [
+        "react-component",
+        "settings"
+      ],
+      "type": "class",
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:src/index.css",
+      "language": "css",
+      "name": "index.css",
+      "path": "src/index.css",
+      "summary": "Root CSS file importing Tailwind CSS v4",
+      "tags": [
+        "tailwindcss",
+        "stylesheet"
+      ],
+      "type": "file",
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:src/main.tsx",
+      "language": "typescript",
+      "name": "main.tsx",
+      "path": "src/main.tsx",
+      "summary": "Application entry point that mounts the App component into the DOM root in StrictMode",
+      "tags": [
+        "entry-point",
+        "react"
+      ],
+      "type": "file",
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:src/types.ts",
+      "language": "typescript",
+      "name": "types.ts",
+      "path": "src/types.ts",
+      "summary": "Shared TypeScript interfaces and types for VirtualFile, AtomTheme, AtomPackage, CommandPaletteAction, SearchOptions, LinterMessage, CollaborativeUser, and ChatMessage",
+      "tags": [
+        "type-definitions"
+      ],
+      "type": "file",
+      "complexity": "moderate"
+    },
+    {
+      "id": "config:vite.config.ts",
+      "language": "typescript",
+      "name": "vite.config.ts",
+      "path": "vite.config.ts",
+      "summary": "Vite configuration with React and Tailwind CSS plugins, path aliases, and conditional HMR/file watching",
+      "tags": [
+        "vite",
+        "build-config"
+      ],
+      "type": "config",
+      "complexity": "moderate"
+    }
+  ],
+  "edges": [
+    {
+      "source": "config:.env.example",
+      "target": "config:.env.example:GEMINI_API_KEY",
+      "type": "contains",
+      "direction": "forward"
+    },
+    {
+      "source": "config:.env.example",
+      "target": "config:.env.example:APP_URL",
+      "type": "contains",
+      "direction": "forward"
+    },
+    {
+      "source": "config:.env.example",
+      "target": "config:.env.example:GITHUB_CLIENT_ID",
+      "type": "contains",
+      "direction": "forward"
+    },
+    {
+      "source": "config:.env.example",
+      "target": "config:.env.example:GITHUB_CLIENT_SECRET",
+      "type": "contains",
+      "direction": "forward"
+    },
+    {
+      "source": "config:.env.example:APP_URL",
+      "target": "config:.env.example:GITHUB_CLIENT_ID",
+      "type": "related",
+      "summary": "APP_URL is used in the GitHub OAuth callback URL: <APP_URL>/auth/github/callback",
+      "direction": "forward"
+    },
+    {
+      "source": "document:README.md",
+      "target": "config:.env.example",
+      "type": "documents",
+      "summary": "README references .env.local for GEMINI_API_KEY, which follows the .env.example template",
+      "direction": "forward"
+    },
+    {
+      "source": "document:README.md",
+      "target": "config:.env.example:GEMINI_API_KEY",
+      "type": "documents",
+      "summary": "README instructs users to set GEMINI_API_KEY in .env.local",
+      "direction": "forward"
+    },
+    {
+      "source": "config:metadata.json",
+      "target": "config:.env.example:GEMINI_API_KEY",
+      "type": "depends_on",
+      "summary": "metadata.json declares MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API which requires GEMINI_API_KEY",
+      "direction": "forward"
+    },
+    {
+      "source": "config:package.json",
+      "target": "config:tsconfig.json",
+      "type": "configures",
+      "summary": "package.json lint script runs tsc --noEmit which uses tsconfig.json settings",
+      "direction": "forward"
+    },
+    {
+      "source": "config:package.json",
+      "target": "config:.env.example",
+      "type": "configures",
+      "summary": "package.json depends on dotenv for loading .env variables defined in .env.example",
+      "direction": "forward"
+    },
+    {
+      "source": "config:tsconfig.json",
+      "target": "file:index.html",
+      "type": "configures",
+      "summary": "tsconfig.json jsx: react-jsx and DOM libs configure compilation for the React app mounted in index.html",
+      "direction": "forward"
+    },
+    {
+      "source": "file:server.ts",
+      "target": "function:server.ts:getGeminiClient",
+      "type": "contains",
+      "direction": "forward"
+    },
+    {
+      "source": "file:server.ts",
+      "target": "function:server.ts:getGitHubHeaders",
+      "type": "contains",
+      "direction": "forward"
+    },
+    {
+      "source": "file:server.ts",
+      "target": "function:server.ts:broadcast",
+      "type": "contains",
+      "direction": "forward"
+    },
+    {
+      "source": "file:server.ts",
+      "target": "function:server.ts:start",
+      "type": "contains",
+      "direction": "forward"
+    },
+    {
+      "source": "file:server.ts",
+      "target": "endpoint:server.ts:POST__/api/copilot/chat",
+      "type": "contains",
+      "direction": "forward"
+    },
+    {
+      "source": "file:server.ts",
+      "target": "endpoint:server.ts:POST__/api/copilot/autofix",
+      "type": "contains",
+      "direction": "forward"
+    },
+    {
+      "source": "file:server.ts",
+      "target": "endpoint:server.ts:GET__/api/auth/github/url",
+      "type": "contains",
+      "direction": "forward"
+    },
+    {
+      "source": "file:server.ts",
+      "target": "endpoint:server.ts:GET__/auth/github/callback",
+      "type": "contains",
+      "direction": "forward"
+    },
+    {
+      "source": "file:server.ts",
+      "target": "endpoint:server.ts:GET__/api/github/user",
+      "type": "contains",
+      "direction": "forward"
+    },
+    {
+      "source": "file:server.ts",
+      "target": "endpoint:server.ts:GET__/api/github/repos",
+      "type": "contains",
+      "direction": "forward"
+    },
+    {
+      "source": "file:server.ts",
+      "target": "endpoint:server.ts:POST__/api/github/gists",
+      "type": "contains",
+      "direction": "forward"
+    },
+    {
+      "source": "file:server.ts",
+      "target": "endpoint:server.ts:POST__/api/github/push",
+      "type": "contains",
+      "direction": "forward"
+    },
+    {
+      "source": "file:server.ts",
+      "target": "service:server.ts:WebSocketServer",
+      "type": "contains",
+      "direction": "forward"
+    },
+    {
+      "source": "endpoint:server.ts:POST__/api/copilot/chat",
+      "target": "function:server.ts:getGeminiClient",
+      "type": "calls",
+      "direction": "forward"
+    },
+    {
+      "source": "endpoint:server.ts:POST__/api/copilot/autofix",
+      "target": "function:server.ts:getGeminiClient",
+      "type": "calls",
+      "direction": "forward"
+    },
+    {
+      "source": "endpoint:server.ts:GET__/api/github/user",
+      "target": "function:server.ts:getGitHubHeaders",
+      "type": "calls",
+      "direction": "forward"
+    },
+    {
+      "source": "endpoint:server.ts:GET__/api/github/repos",
+      "target": "function:server.ts:getGitHubHeaders",
+      "type": "calls",
+      "direction": "forward"
+    },
+    {
+      "source": "endpoint:server.ts:POST__/api/github/gists",
+      "target": "function:server.ts:getGitHubHeaders",
+      "type": "calls",
+      "direction": "forward"
+    },
+    {
+      "source": "endpoint:server.ts:POST__/api/github/push",
+      "target": "function:server.ts:getGitHubHeaders",
+      "type": "calls",
+      "direction": "forward"
+    },
+    {
+      "source": "service:server.ts:WebSocketServer",
+      "target": "function:server.ts:broadcast",
+      "type": "calls",
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/App.tsx",
+      "target": "class:src/App.tsx:App",
+      "type": "contains",
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/App.tsx",
+      "target": "function:src/App.tsx:performLinter",
+      "type": "contains",
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/App.tsx",
+      "target": "function:src/App.tsx:handleFormatCode",
+      "type": "contains",
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/App.tsx",
+      "target": "function:src/App.tsx:handleSendCopilotMessage",
+      "type": "contains",
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/App.tsx",
+      "target": "function:src/App.tsx:handleAutoFixDiagnostic",
+      "type": "contains",
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/App.tsx",
+      "target": "function:src/App.tsx:handleConnectGitHub",
+      "type": "contains",
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/App.tsx",
+      "target": "function:src/App.tsx:handlePushActiveFile",
+      "type": "contains",
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/App.tsx",
+      "target": "function:src/App.tsx:handlePublishGist",
+      "type": "contains",
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/App.tsx",
+      "target": "function:src/App.tsx:handleDisconnectGitHub",
+      "type": "contains",
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/App.tsx",
+      "target": "function:src/App.tsx:getThemeStyles",
+      "type": "contains",
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/App.tsx",
+      "target": "function:src/App.tsx:getCommandPaletteActions",
+      "type": "contains",
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/App.tsx",
+      "target": "function:src/App.tsx:handleFindNext",
+      "type": "contains",
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/App.tsx",
+      "target": "function:src/App.tsx:handleReplace",
+      "type": "contains",
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/App.tsx",
+      "target": "function:src/App.tsx:handleReplaceAll",
+      "type": "contains",
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/App.tsx",
+      "target": "function:src/App.tsx:handleContentChange",
+      "type": "contains",
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/App.tsx",
+      "target": "function:src/App.tsx:isBinaryFile",
+      "type": "contains",
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/App.tsx",
+      "target": "function:src/App.tsx:handleInstallPackage",
+      "type": "contains",
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/components/CircuitPythonConsole.tsx",
+      "target": "class:src/components/CircuitPythonConsole.tsx:CircuitPythonConsole",
+      "type": "contains",
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/components/CircuitPythonConsole.tsx",
+      "target": "function:src/components/CircuitPythonConsole.tsx:runSimulatedScript",
+      "type": "contains",
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/components/CircuitPythonConsole.tsx",
+      "target": "function:src/components/CircuitPythonConsole.tsx:connectHardwarePort",
+      "type": "contains",
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/components/CircuitPythonConsole.tsx",
+      "target": "function:src/components/CircuitPythonConsole.tsx:readSerialLoop",
+      "type": "contains",
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/components/CircuitPythonConsole.tsx",
+      "target": "function:src/components/CircuitPythonConsole.tsx:disconnectHardwarePort",
+      "type": "contains",
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/components/CircuitPythonConsole.tsx",
+      "target": "function:src/components/CircuitPythonConsole.tsx:handleSendRepl",
+      "type": "contains",
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/components/CircuitPythonConsole.tsx",
+      "target": "function:src/components/CircuitPythonConsole.tsx:installVirtualLib",
+      "type": "contains",
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/components/CircuitPythonConsole.tsx",
+      "target": "function:src/components/CircuitPythonConsole.tsx:loadCPTemplate",
+      "type": "contains",
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/components/CommandPalette.tsx",
+      "target": "class:src/components/CommandPalette.tsx:CommandPalette",
+      "type": "contains",
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/components/FileTree.tsx",
+      "target": "class:src/components/FileTree.tsx:FileTree",
+      "type": "contains",
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/components/FileTree.tsx",
+      "target": "function:src/components/FileTree.tsx:getChildren",
+      "type": "contains",
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/components/FileTree.tsx",
+      "target": "function:src/components/FileTree.tsx:getFileIcon",
+      "type": "contains",
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/components/FindReplace.tsx",
+      "target": "class:src/components/FindReplace.tsx:FindReplace",
+      "type": "contains",
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/components/HexEditor.tsx",
+      "target": "class:src/components/HexEditor.tsx:HexEditor",
+      "type": "contains",
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/components/HexEditor.tsx",
+      "target": "function:src/components/HexEditor.tsx:buildBinaryPreset",
+      "type": "contains",
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/components/HexEditor.tsx",
+      "target": "function:src/components/HexEditor.tsx:executeSearch",
+      "type": "contains",
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/components/HexEditor.tsx",
+      "target": "function:src/components/HexEditor.tsx:modifyByteAt",
+      "type": "contains",
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/components/HexEditor.tsx",
+      "target": "function:src/components/HexEditor.tsx:saveBytes",
+      "type": "contains",
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/components/HighlightedEditor.tsx",
+      "target": "class:src/components/HighlightedEditor.tsx:HighlightedEditor",
+      "type": "contains",
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/components/HighlightedEditor.tsx",
+      "target": "function:src/components/HighlightedEditor.tsx:getPrismLanguage",
+      "type": "contains",
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/components/HighlightedEditor.tsx",
+      "target": "function:src/components/HighlightedEditor.tsx:getCaretColor",
+      "type": "contains",
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/components/HighlightedEditor.tsx",
+      "target": "function:src/components/HighlightedEditor.tsx:getTokenStyles",
+      "type": "contains",
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/components/SettingsView.tsx",
+      "target": "class:src/components/SettingsView.tsx:SettingsView",
+      "type": "contains",
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/App.tsx",
+      "target": "file:src/types.ts",
+      "type": "imports",
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/App.tsx",
+      "target": "file:src/components/FileTree.tsx",
+      "type": "imports",
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/App.tsx",
+      "target": "file:src/components/CommandPalette.tsx",
+      "type": "imports",
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/App.tsx",
+      "target": "file:src/components/SettingsView.tsx",
+      "type": "imports",
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/App.tsx",
+      "target": "file:src/components/FindReplace.tsx",
+      "type": "imports",
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/App.tsx",
+      "target": "file:src/components/CircuitPythonConsole.tsx",
+      "type": "imports",
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/App.tsx",
+      "target": "file:src/components/HighlightedEditor.tsx",
+      "type": "imports",
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/App.tsx",
+      "target": "file:src/components/HexEditor.tsx",
+      "type": "imports",
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/components/CircuitPythonConsole.tsx",
+      "target": "file:src/types.ts",
+      "type": "imports",
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/components/CommandPalette.tsx",
+      "target": "file:src/types.ts",
+      "type": "imports",
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/components/FileTree.tsx",
+      "target": "file:src/types.ts",
+      "type": "imports",
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/components/FindReplace.tsx",
+      "target": "file:src/types.ts",
+      "type": "imports",
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/components/HexEditor.tsx",
+      "target": "file:src/types.ts",
+      "type": "imports",
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/components/HighlightedEditor.tsx",
+      "target": "file:src/types.ts",
+      "type": "imports",
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/components/SettingsView.tsx",
+      "target": "file:src/types.ts",
+      "type": "imports",
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/main.tsx",
+      "target": "file:src/App.tsx",
+      "type": "imports",
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/main.tsx",
+      "target": "file:src/index.css",
+      "type": "imports",
+      "direction": "forward"
+    },
+    {
+      "source": "class:src/App.tsx:App",
+      "target": "class:src/components/FileTree.tsx:FileTree",
+      "type": "calls",
+      "direction": "forward"
+    },
+    {
+      "source": "class:src/App.tsx:App",
+      "target": "class:src/components/CommandPalette.tsx:CommandPalette",
+      "type": "calls",
+      "direction": "forward"
+    },
+    {
+      "source": "class:src/App.tsx:App",
+      "target": "class:src/components/SettingsView.tsx:SettingsView",
+      "type": "calls",
+      "direction": "forward"
+    },
+    {
+      "source": "class:src/App.tsx:App",
+      "target": "class:src/components/FindReplace.tsx:FindReplace",
+      "type": "calls",
+      "direction": "forward"
+    },
+    {
+      "source": "class:src/App.tsx:App",
+      "target": "class:src/components/CircuitPythonConsole.tsx:CircuitPythonConsole",
+      "type": "calls",
+      "direction": "forward"
+    },
+    {
+      "source": "class:src/App.tsx:App",
+      "target": "class:src/components/HighlightedEditor.tsx:HighlightedEditor",
+      "type": "calls",
+      "direction": "forward"
+    },
+    {
+      "source": "class:src/App.tsx:App",
+      "target": "class:src/components/HexEditor.tsx:HexEditor",
+      "type": "calls",
+      "direction": "forward"
+    },
+    {
+      "source": "function:src/App.tsx:handleSendCopilotMessage",
+      "target": "endpoint:server.ts:POST__/api/copilot/chat",
+      "type": "calls",
+      "direction": "forward"
+    },
+    {
+      "source": "function:src/App.tsx:handleAutoFixDiagnostic",
+      "target": "endpoint:server.ts:POST__/api/copilot/autofix",
+      "type": "calls",
+      "direction": "forward"
+    },
+    {
+      "source": "function:src/App.tsx:handleConnectGitHub",
+      "target": "endpoint:server.ts:GET__/api/auth/github/url",
+      "type": "calls",
+      "direction": "forward"
+    },
+    {
+      "source": "function:src/App.tsx:handlePushActiveFile",
+      "target": "endpoint:server.ts:POST__/api/github/push",
+      "type": "calls",
+      "direction": "forward"
+    },
+    {
+      "source": "function:src/App.tsx:handlePublishGist",
+      "target": "endpoint:server.ts:POST__/api/github/gists",
+      "type": "calls",
+      "direction": "forward"
+    },
+    {
+      "source": "class:src/App.tsx:App",
+      "target": "function:src/App.tsx:performLinter",
+      "type": "calls",
+      "direction": "forward"
+    },
+    {
+      "source": "class:src/App.tsx:App",
+      "target": "function:src/App.tsx:handleFormatCode",
+      "type": "calls",
+      "direction": "forward"
+    },
+    {
+      "source": "class:src/App.tsx:App",
+      "target": "function:src/App.tsx:handleContentChange",
+      "type": "calls",
+      "direction": "forward"
+    },
+    {
+      "source": "class:src/App.tsx:App",
+      "target": "function:src/App.tsx:isBinaryFile",
+      "type": "calls",
+      "direction": "forward"
+    },
+    {
+      "source": "class:src/App.tsx:App",
+      "target": "function:src/App.tsx:getThemeStyles",
+      "type": "calls",
+      "direction": "forward"
+    },
+    {
+      "source": "class:src/App.tsx:App",
+      "target": "function:src/App.tsx:getCommandPaletteActions",
+      "type": "calls",
+      "direction": "forward"
+    },
+    {
+      "source": "function:src/App.tsx:handleReplace",
+      "target": "function:src/App.tsx:handleContentChange",
+      "type": "calls",
+      "direction": "forward"
+    },
+    {
+      "source": "function:src/App.tsx:handleReplaceAll",
+      "target": "function:src/App.tsx:handleContentChange",
+      "type": "calls",
+      "direction": "forward"
+    },
+    {
+      "source": "function:src/components/HexEditor.tsx:modifyByteAt",
+      "target": "function:src/components/HexEditor.tsx:saveBytes",
+      "type": "calls",
+      "direction": "forward"
+    },
+    {
+      "source": "function:src/components/CircuitPythonConsole.tsx:connectHardwarePort",
+      "target": "function:src/components/CircuitPythonConsole.tsx:readSerialLoop",
+      "type": "calls",
+      "direction": "forward"
+    },
+    {
+      "source": "class:src/components/HighlightedEditor.tsx:HighlightedEditor",
+      "target": "function:src/components/HighlightedEditor.tsx:getPrismLanguage",
+      "type": "calls",
+      "direction": "forward"
+    },
+    {
+      "source": "class:src/components/HighlightedEditor.tsx:HighlightedEditor",
+      "target": "function:src/components/HighlightedEditor.tsx:getTokenStyles",
+      "type": "calls",
+      "direction": "forward"
+    },
+    {
+      "source": "class:src/App.tsx:App",
+      "target": "service:server.ts:WebSocketServer",
+      "type": "depends_on",
+      "direction": "forward"
+    },
+    {
+      "source": "config:vite.config.ts",
+      "target": "file:src/index.css",
+      "type": "configures",
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/types.ts",
+      "target": "file:src/App.tsx",
+      "type": "exports",
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/types.ts",
+      "target": "file:src/components/CircuitPythonConsole.tsx",
+      "type": "exports",
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/types.ts",
+      "target": "file:src/components/CommandPalette.tsx",
+      "type": "exports",
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/types.ts",
+      "target": "file:src/components/FileTree.tsx",
+      "type": "exports",
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/types.ts",
+      "target": "file:src/components/FindReplace.tsx",
+      "type": "exports",
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/types.ts",
+      "target": "file:src/components/HexEditor.tsx",
+      "type": "exports",
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/types.ts",
+      "target": "file:src/components/HighlightedEditor.tsx",
+      "type": "exports",
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/types.ts",
+      "target": "file:src/components/SettingsView.tsx",
+      "type": "exports",
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/components/FileTree.tsx",
+      "target": "file:src/App.tsx",
+      "type": "related",
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/components/FindReplace.tsx",
+      "target": "file:src/App.tsx",
+      "type": "related",
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/components/HighlightedEditor.tsx",
+      "target": "file:src/App.tsx",
+      "type": "related",
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/components/HexEditor.tsx",
+      "target": "file:src/App.tsx",
+      "type": "related",
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/components/CommandPalette.tsx",
+      "target": "file:src/App.tsx",
+      "type": "related",
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/components/SettingsView.tsx",
+      "target": "file:src/App.tsx",
+      "type": "related",
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/components/CircuitPythonConsole.tsx",
+      "target": "file:src/App.tsx",
+      "type": "related",
+      "direction": "forward"
+    },
+    {
+      "source": "file:index.html",
+      "target": "file:src/main.tsx",
+      "type": "imports",
+      "direction": "forward"
+    }
+  ],
+  "layers": [
+    {
+      "id": "layer:infrastructure",
+      "name": "Infrastructure",
+      "description": "Build tool configuration, compiler options, environment templates, and project metadata",
+      "nodeIds": [
+        "config:tsconfig.json",
+        "config:package.json",
+        "config:metadata.json",
+        "config:.env.example",
+        "config:vite.config.ts",
+        "config:.env.example:GEMINI_API_KEY",
+        "config:.env.example:APP_URL",
+        "config:.env.example:GITHUB_CLIENT_ID",
+        "config:.env.example:GITHUB_CLIENT_SECRET",
+        "class:src/components/CircuitPythonConsole.tsx:CircuitPythonConsole",
+        "function:src/components/CircuitPythonConsole.tsx:runSimulatedScript",
+        "function:src/components/CircuitPythonConsole.tsx:connectHardwarePort",
+        "function:src/components/CircuitPythonConsole.tsx:readSerialLoop",
+        "function:src/components/CircuitPythonConsole.tsx:disconnectHardwarePort",
+        "function:src/components/CircuitPythonConsole.tsx:handleSendRepl",
+        "function:src/components/CircuitPythonConsole.tsx:installVirtualLib",
+        "function:src/components/CircuitPythonConsole.tsx:loadCPTemplate",
+        "class:src/components/CommandPalette.tsx:CommandPalette",
+        "class:src/components/FileTree.tsx:FileTree",
+        "function:src/components/FileTree.tsx:getChildren",
+        "function:src/components/FileTree.tsx:getFileIcon",
+        "class:src/components/FindReplace.tsx:FindReplace",
+        "class:src/components/HexEditor.tsx:HexEditor",
+        "function:src/components/HexEditor.tsx:buildBinaryPreset",
+        "function:src/components/HexEditor.tsx:executeSearch",
+        "function:src/components/HexEditor.tsx:modifyByteAt",
+        "function:src/components/HexEditor.tsx:saveBytes",
+        "class:src/components/HighlightedEditor.tsx:HighlightedEditor",
+        "function:src/components/HighlightedEditor.tsx:getPrismLanguage",
+        "function:src/components/HighlightedEditor.tsx:getCaretColor",
+        "function:src/components/HighlightedEditor.tsx:getTokenStyles",
+        "class:src/components/SettingsView.tsx:SettingsView"
+      ]
+    },
+    {
+      "id": "layer:backend",
+      "name": "Backend",
+      "description": "Express server with API proxy endpoints, WebSocket communication, and Gemini/GitHub API integration",
+      "nodeIds": [
+        "file:server.ts",
+        "function:server.ts:getGeminiClient",
+        "function:server.ts:getGitHubHeaders",
+        "function:server.ts:broadcast",
+        "function:server.ts:start",
+        "endpoint:server.ts:POST__/api/copilot/chat",
+        "endpoint:server.ts:POST__/api/copilot/autofix",
+        "endpoint:server.ts:GET__/api/auth/github/url",
+        "endpoint:server.ts:GET__/auth/github/callback",
+        "endpoint:server.ts:GET__/api/github/user",
+        "endpoint:server.ts:GET__/api/github/repos",
+        "endpoint:server.ts:POST__/api/github/gists",
+        "endpoint:server.ts:POST__/api/github/push",
+        "service:server.ts:WebSocketServer"
+      ]
+    },
+    {
+      "id": "layer:application-shell",
+      "name": "Application Shell",
+      "description": "React entry point, root App component, shared type definitions, and global styles",
+      "nodeIds": [
+        "file:src/main.tsx",
+        "file:src/App.tsx",
+        "file:src/types.ts",
+        "file:src/index.css",
+        "file:index.html",
+        "class:src/App.tsx:App",
+        "function:src/App.tsx:performLinter",
+        "function:src/App.tsx:handleFormatCode",
+        "function:src/App.tsx:handleSendCopilotMessage",
+        "function:src/App.tsx:handleAutoFixDiagnostic",
+        "function:src/App.tsx:handleConnectGitHub",
+        "function:src/App.tsx:handlePushActiveFile",
+        "function:src/App.tsx:handlePublishGist",
+        "function:src/App.tsx:handleDisconnectGitHub",
+        "function:src/App.tsx:getThemeStyles",
+        "function:src/App.tsx:getCommandPaletteActions",
+        "function:src/App.tsx:handleFindNext",
+        "function:src/App.tsx:handleReplace",
+        "function:src/App.tsx:handleReplaceAll",
+        "function:src/App.tsx:handleContentChange",
+        "function:src/App.tsx:isBinaryFile",
+        "function:src/App.tsx:handleInstallPackage"
+      ]
+    },
+    {
+      "id": "layer:ui-components",
+      "name": "UI Components",
+      "description": "Feature-oriented React components: editor, file tree, command palette, console, find/replace, hex editor, settings",
+      "nodeIds": [
+        "file:src/components/HighlightedEditor.tsx",
+        "file:src/components/FileTree.tsx",
+        "file:src/components/CommandPalette.tsx",
+        "file:src/components/CircuitPythonConsole.tsx",
+        "file:src/components/FindReplace.tsx",
+        "file:src/components/HexEditor.tsx",
+        "file:src/components/SettingsView.tsx"
+      ]
+    },
+    {
+      "id": "layer:documentation",
+      "name": "Documentation",
+      "description": "Project documentation and setup instructions",
+      "nodeIds": [
+        "document:README.md"
+      ]
+    }
+  ],
+  "tour": [
+    {
+      "order": 1,
+      "title": "Project Overview",
+      "description": "Start with the README to understand the project's purpose as an AI Studio app and the local setup instructions.",
+      "nodeIds": [
+        "document:README.md"
+      ]
+    },
+    {
+      "order": 2,
+      "title": "Application Entry Point",
+      "description": "Explore how the React application is bootstrapped in main.tsx and the root layout defined in App.tsx.",
+      "nodeIds": [
+        "file:src/main.tsx",
+        "file:src/App.tsx"
+      ]
+    },
+    {
+      "order": 3,
+      "title": "Shared Type Definitions",
+      "description": "Review the TypeScript types that define the data structures used throughout the frontend and backend.",
+      "nodeIds": [
+        "file:src/types.ts"
+      ]
+    },
+    {
+      "order": 4,
+      "title": "Backend Server & API",
+      "description": "Examine the Express server which handles Gemini API integration, GitHub proxies, and real-time WebSocket communication.",
+      "nodeIds": [
+        "file:server.ts"
+      ]
+    },
+    {
+      "order": 5,
+      "title": "File System Explorer",
+      "description": "Understand how the virtual file system is managed and displayed through the FileTree component.",
+      "nodeIds": [
+        "file:src/components/FileTree.tsx"
+      ]
+    },
+    {
+      "order": 6,
+      "title": "Code Editing Experience",
+      "description": "Look at the syntax-highlighted editor and the find-and-replace functionality.",
+      "nodeIds": [
+        "file:src/components/HighlightedEditor.tsx",
+        "file:src/components/FindReplace.tsx"
+      ]
+    },
+    {
+      "order": 7,
+      "title": "Command & Configuration",
+      "description": "See how the VS Code-style command palette and the application settings view are implemented.",
+      "nodeIds": [
+        "file:src/components/CommandPalette.tsx",
+        "file:src/components/SettingsView.tsx"
+      ]
+    },
+    {
+      "order": 8,
+      "title": "Specialized Editors and Consoles",
+      "description": "Explore the binary Hex Editor and the CircuitPython serial console for hardware interaction.",
+      "nodeIds": [
+        "file:src/components/HexEditor.tsx",
+        "file:src/components/CircuitPythonConsole.tsx"
+      ]
+    },
+    {
+      "order": 9,
+      "title": "Build and Tooling Configuration",
+      "description": "Review the project dependencies in package.json and the Vite build configuration.",
+      "nodeIds": [
+        "config:package.json"
+      ]
+    }
+  ]
+}

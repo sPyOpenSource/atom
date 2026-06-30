@@ -1,0 +1,5 @@
+{
+  "projectRoot": "/Users/xuyi/Source/JavaScript/atom",
+  "sourceFilePaths": [".understand-anything/.understandignore", "server.ts", "src/App.tsx", "src/components/CircuitPythonConsole.tsx", "src/components/CommandPalette.tsx", "src/components/FileTree.tsx", "src/components/FindReplace.tsx", "src/components/HexEditor.tsx", "src/components/HighlightedEditor.tsx", "src/components/SettingsView.tsx", "src/main.tsx", "src/types.ts", "vite.config.ts"],
+  "gitCommitHash": "03ae50e409e9489001f89172ec578ec0a6c0bc5d"
+}

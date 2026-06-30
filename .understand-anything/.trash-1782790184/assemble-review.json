@@ -1,0 +1,11 @@
+{
+  "issues": [
+    "Replaced 'label' with 'name' in nodes to match schema requirements",
+    "Added missing 'tags' field to legacy nodes",
+    "Changed 4 nodes with type 'variable' to 'property' as 'variable' is not in the schema",
+    "Added missing import edge from 'file:index.html' to 'file:src/main.tsx'"
+  ],
+  "warnings": [
+    "Merge script reported 76 nodes with complexity None, but all nodes in assembled-graph.json had complexity 'moderate' during review"
+  ]
+}

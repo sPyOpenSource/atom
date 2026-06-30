@@ -1,0 +1,56 @@
+[
+  {
+    "order": 1,
+    "title": "Project Overview",
+    "description": "Start with the README to understand the project's purpose as an AI Studio app and the local setup instructions.",
+    "nodeIds": ["document:README.md"]
+  },
+  {
+    "order": 2,
+    "title": "Application Entry Point",
+    "description": "Explore how the React application is bootstrapped in main.tsx and the root layout defined in App.tsx.",
+    "nodeIds": ["file:src/main.tsx", "file:src/App.tsx"]
+  },
+  {
+    "order": 3,
+    "title": "Shared Type Definitions",
+    "description": "Review the TypeScript types that define the data structures used throughout the frontend and backend.",
+    "nodeIds": ["file:src/types.ts"]
+  },
+  {
+    "order": 4,
+    "title": "Backend Server & API",
+    "description": "Examine the Express server which handles Gemini API integration, GitHub proxies, and real-time WebSocket communication.",
+    "nodeIds": ["file:server.ts", "service:server.ts"]
+  },
+  {
+    "order": 5,
+    "title": "File System Explorer",
+    "description": "Understand how the virtual file system is managed and displayed through the FileTree component.",
+    "nodeIds": ["file:src/components/FileTree.tsx"]
+  },
+  {
+    "order": 6,
+    "title": "Code Editing Experience",
+    "description": "Look at the syntax-highlighted editor and the find-and-replace functionality.",
+    "nodeIds": ["file:src/components/HighlightedEditor.tsx", "file:src/components/FindReplace.tsx"]
+  },
+  {
+    "order": 7,
+    "title": "Command & Configuration",
+    "description": "See how the VS Code-style command palette and the application settings view are implemented.",
+    "nodeIds": ["file:src/components/CommandPalette.tsx", "file:src/components/SettingsView.tsx"]
+  },
+  {
+    "order": 8,
+    "title": "Specialized Editors and Consoles",
+    "description": "Explore the binary Hex Editor and the CircuitPython serial console for hardware interaction.",
+    "nodeIds": ["file:src/components/HexEditor.tsx", "file:src/components/CircuitPythonConsole.tsx"]
+  },
+  {
+    "order": 9,
+    "title": "Build and Tooling Configuration",
+    "description": "Review the project dependencies in package.json and the Vite build configuration.",
+    "nodeIds": ["config:package.json", "file:vite.config.ts"]
+  }
+]
