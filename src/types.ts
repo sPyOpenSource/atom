@@ -56,3 +56,37 @@ export interface ChatMessage {
   text: string;
   timestamp: string;
 }
+
+export type AgentMode = "agent" | "ask";
+export type ThinkingDepth = "LOW" | "HIGH" | "XHIGH";
+
+export interface AgentToolStep {
+  id: string;
+  name: string;
+  args?: Record<string, any>;
+  summary?: string;
+  status: "running" | "done" | "error";
+}
+
+export interface AgentFileChange {
+  id: string;
+  action: "create" | "update" | "delete";
+  path: string;
+  oldContent: string;
+  newContent: string;
+  summary: string;
+  status: "pending" | "applied" | "rejected" | "reverted";
+}
+
+export interface AgentMessage {
+  id: string;
+  role: "user" | "assistant";
+  content: string;
+  mode?: AgentMode;
+  toolSteps?: AgentToolStep[];
+  changes?: AgentFileChange[];
+  isStreaming?: boolean;
+  error?: string;
+  timestamp?: string;
+}
+

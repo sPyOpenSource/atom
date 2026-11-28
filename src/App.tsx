@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useMemo } from "react";
 import { 
   Menu, 
   Settings, 
@@ -29,7 +29,10 @@ import {
   Share2,
   Database,
   Binary,
-  FileCode
+  FileCode,
+  Columns,
+  Rows,
+  Maximize2
 } from "lucide-react";
 import FileTree from "./components/FileTree";
 import CommandPalette from "./components/CommandPalette";
@@ -38,6 +41,8 @@ import FindReplace from "./components/FindReplace";
 import CircuitPythonConsole from "./components/CircuitPythonConsole";
 import HighlightedEditor from "./components/HighlightedEditor";
 import HexEditor from "./components/HexEditor";
+import HtmlPreview from "./components/HtmlPreview";
+import AgentCopilot from "./components/AgentCopilot";
 import { 
   VirtualFile, 
   AtomTheme, 
@@ -46,7 +51,10 @@ import {
   SearchOptions, 
   LinterMessage,
   CollaborativeUser,
-  ChatMessage
+  ChatMessage,
+  AgentMessage,
+  AgentFileChange,
+  AgentMode
 } from "./types";
 
 // Initial virtual project database
@@ -95,6 +103,24 @@ export function calculateFlux(base) {
 h1 {
   color: #61afef;
   font-size: 2.5rem;
+}
+
+button {
+  background: #61afef;
+  color: #1d1f21;
+  border: none;
+  padding: 10px 22px;
+  border-radius: 6px;
+  font-weight: 700;
+  cursor: pointer;
+  margin-top: 16px;
+  font-size: 14px;
+  transition: all 0.2s ease;
+}
+
+button:hover {
+  background: #528bff;
+  transform: translateY(-1px);
 }` },
   { path: "/package.json", name: "package.json", isFolder: false, content: `{
   "name": "atom-quantum-stub",
@@ -172,6 +198,13 @@ export default function App() {
   const [wordWrap, setWordWrap] = useState<boolean>(true);
   const [editorCursor, setEditorCursor] = useState({ line: 1, col: 1 });
   const [editorMode, setEditorMode] = useState<"text" | "hex">("text");
+
+  // HTML Live Preview State
+  const [htmlPreviewOpen, setHtmlPreviewOpen] = useState<boolean>(false);
+  const [htmlPreviewTarget, setHtmlPreviewTarget] = useState<string | null>(null);
+  const [htmlPreviewLayout, setHtmlPreviewLayout] = useState<"split-right" | "split-bottom" | "full">("split-right");
+  const [splitRatio, setSplitRatio] = useState<number>(50);
+  const [isDraggingSplit, setIsDraggingSplit] = useState<boolean>(false);
   
   // Find & Replace State
   const [findReplaceOpen, setFindReplaceOpen] = useState(false);
@@ -188,7 +221,8 @@ export default function App() {
   const [sidebarWidth, setSidebarWidth] = useState<number>(240);
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
   const [isCopilotOpen, setIsCopilotOpen] = useState(true);
-  const [copilotWidth, setCopilotWidth] = useState<number>(310);
+  const [copilotWidth, setCopilotWidth] = useState<number>(360);
+  const [isDraggingCopilot, setIsDraggingCopilot] = useState<boolean>(false);
   const [diagnosticsOpen, setDiagnosticsOpen] = useState(true);
   const [commandPaletteOpen, setCommandPaletteOpen] = useState(false);
 
@@ -198,12 +232,20 @@ export default function App() {
   // Interactive Live diagnostics / syntax checker error messages list
   const [diagnostics, setDiagnostics] = useState<LinterMessage[]>([]);
 
-  // AI Copilot state
-  const [copilotMessages, setCopilotMessages] = useState<Array<{ role: string; content: string }>>([
-    { role: "assistant", content: "### ⚛️ Welcome to Atom AI Copilot\n\nI can analyze your active files and run smart hotfixes. Highlight some text, or just query me about your code!" }
+  // AI Coding Agent state
+  const [copilotMessages, setCopilotMessages] = useState<AgentMessage[]>([
+    {
+      id: "welcome",
+      role: "assistant",
+      content:
+        "### ⚛️ Atom Coding Agent Ready\n\nI can inspect your entire workspace, search symbols, edit or create multiple files, and run lint checks automatically.\n\nSwitch between **Agent** (multi-file edits + diff review) and **Ask** (streaming Q&A) above!",
+    },
   ]);
-  const [copilotInput, setCopilotInput] = useState("");
-  const [isAiLoading, setIsAiLoading] = useState(false);
+  const [agentTriggerPrompt, setAgentTriggerPrompt] = useState<{
+    id: string;
+    prompt: string;
+    mode?: AgentMode;
+  } | null>(null);
   const [selectedCodeSegment, setSelectedCodeSegment] = useState("");
 
   const textareaRef = useRef<HTMLTextAreaElement>(null);
@@ -399,6 +441,61 @@ export default function App() {
 
   // Get current active file object
   const activeFile = files.find(f => f.path === activeFilePath) || null;
+  const isHtmlFile = activeFile ? (activeFile.name.toLowerCase().endsWith(".html") || activeFile.name.toLowerCase().endsWith(".htm")) : false;
+
+  // Resolved HTML file for live browser preview
+  const targetHtmlFile = useMemo(() => {
+    if (htmlPreviewTarget) {
+      const match = files.find(f => f.path === htmlPreviewTarget && !f.isFolder);
+      if (match) return match;
+    }
+    if (isHtmlFile && activeFile) {
+      return activeFile;
+    }
+    return files.find(f => !f.isFolder && (f.name.toLowerCase().endsWith(".html") || f.name.toLowerCase().endsWith(".htm"))) || null;
+  }, [files, htmlPreviewTarget, isHtmlFile, activeFile]);
+
+  // Dragging split ratio between editor and HTML preview
+  useEffect(() => {
+    if (!isDraggingSplit) return;
+    const handleMouseMove = (e: MouseEvent) => {
+      const container = document.getElementById("editor-split-container");
+      if (!container) return;
+      const rect = container.getBoundingClientRect();
+      if (htmlPreviewLayout === "split-bottom") {
+        const percent = Math.min(85, Math.max(15, ((e.clientY - rect.top) / rect.height) * 100));
+        setSplitRatio(percent);
+      } else {
+        const percent = Math.min(85, Math.max(15, ((e.clientX - rect.left) / rect.width) * 100));
+        setSplitRatio(percent);
+      }
+    };
+    const handleMouseUp = () => setIsDraggingSplit(false);
+
+    window.addEventListener("mousemove", handleMouseMove);
+    window.addEventListener("mouseup", handleMouseUp);
+    return () => {
+      window.removeEventListener("mousemove", handleMouseMove);
+      window.removeEventListener("mouseup", handleMouseUp);
+    };
+  }, [isDraggingSplit, htmlPreviewLayout]);
+
+  // Dragging resize handle for right-side Copilot/Agent panel
+  useEffect(() => {
+    if (!isDraggingCopilot) return;
+    const handleMouseMove = (e: MouseEvent) => {
+      const nextWidth = Math.min(640, Math.max(290, window.innerWidth - e.clientX));
+      setCopilotWidth(nextWidth);
+    };
+    const handleMouseUp = () => setIsDraggingCopilot(false);
+
+    window.addEventListener("mousemove", handleMouseMove);
+    window.addEventListener("mouseup", handleMouseUp);
+    return () => {
+      window.removeEventListener("mousemove", handleMouseMove);
+      window.removeEventListener("mouseup", handleMouseUp);
+    };
+  }, [isDraggingCopilot]);
 
   // Sync personal state with peers over WS whenever file focus or cursor shifts
   useEffect(() => {
@@ -433,7 +530,33 @@ export default function App() {
       { id: "settings", name: "Application: Open Settings Board", shortcut: "Ctrl+,", group: "Settings", action: () => openFileOrConfig("settings") },
       { id: "toggle-sidebar", name: "View: Toggle Workspace Sidebar", shortcut: "Ctrl+\\", group: "View", action: () => setIsSidebarOpen(!isSidebarOpen) },
       { id: "toggle-copilot", name: "View: Toggle AI Assistant Panel", shortcut: "Ctrl+Alt+A", group: "View", action: () => setIsCopilotOpen(!isCopilotOpen) },
-      { id: "copilot-help", name: "AI: Clear Conversation Logs", group: "Copilot", action: () => setCopilotMessages([{ role: "assistant", content: "Chat cleared. Ask me anything!" }]) },
+      { id: "html-preview-toggle", name: "HTML: Toggle Live Browser Preview", shortcut: "Ctrl+Shift+H", group: "View", action: () => {
+        if (!htmlPreviewTarget && isHtmlFile && activeFile) {
+          setHtmlPreviewTarget(activeFile.path);
+        } else if (!htmlPreviewTarget) {
+          setHtmlPreviewTarget("/index.html");
+        }
+        setHtmlPreviewOpen(prev => !prev);
+      }},
+      { id: "html-preview-split", name: "HTML: Open in Side-by-Side Split View", group: "View", action: () => {
+        if (!htmlPreviewTarget && isHtmlFile && activeFile) {
+          setHtmlPreviewTarget(activeFile.path);
+        } else if (!htmlPreviewTarget) {
+          setHtmlPreviewTarget("/index.html");
+        }
+        setHtmlPreviewLayout("split-right");
+        setHtmlPreviewOpen(true);
+      }},
+      { id: "html-preview-full", name: "HTML: Open Fullscreen Preview Pane", group: "View", action: () => {
+        if (!htmlPreviewTarget && isHtmlFile && activeFile) {
+          setHtmlPreviewTarget(activeFile.path);
+        } else if (!htmlPreviewTarget) {
+          setHtmlPreviewTarget("/index.html");
+        }
+        setHtmlPreviewLayout("full");
+        setHtmlPreviewOpen(true);
+      }},
+      { id: "copilot-help", name: "AI: Clear Conversation Logs", group: "Copilot", action: () => setCopilotMessages([{ id: "cleared", role: "assistant", content: "Chat cleared. Ask me anything!" }]) },
       { id: "theme-one-dark", name: "Theme: Switch to Atom One Dark", group: "Theme", action: () => setTheme("one-dark") },
       { id: "theme-one-light", name: "Theme: Switch to Atom One Light", group: "Theme", action: () => setTheme("one-light") },
       { id: "theme-solarized-dark", name: "Theme: Switch to Solarized Dark", group: "Theme", action: () => setTheme("solarized-dark") },
@@ -470,6 +593,16 @@ export default function App() {
         e.preventDefault();
         setCommandPaletteOpen(prev => !prev);
       }
+      // HTML Live Preview: Ctrl+Shift+H or Alt+P
+      else if (((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === "h") || (e.altKey && e.key.toLowerCase() === "p")) {
+        e.preventDefault();
+        if (!htmlPreviewTarget && isHtmlFile && activeFile) {
+          setHtmlPreviewTarget(activeFile.path);
+        } else if (!htmlPreviewTarget) {
+          setHtmlPreviewTarget("/index.html");
+        }
+        setHtmlPreviewOpen(prev => !prev);
+      }
       // Settings: Ctrl+, or Cmd+,
       else if ((e.ctrlKey || e.metaKey) && e.key === ",") {
         e.preventDefault();
@@ -489,7 +622,7 @@ export default function App() {
 
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, []);
+  }, [htmlPreviewTarget, isHtmlFile, activeFile]);
 
   const isBinaryFile = (name: string, content?: string): boolean => {
     const binaryExtensions = [".bin", ".exe", ".wasm", ".pyc", ".dat", ".png", ".jpg", ".gif", ".ico", ".pdf", ".zip", ".tar", ".gz", ".o", ".class"];
@@ -513,6 +646,9 @@ export default function App() {
     if (activeFile) {
       const isBin = isBinaryFile(activeFile.name, activeFile.content);
       setEditorMode(isBin ? "hex" : "text");
+      if (activeFile.name.toLowerCase().endsWith(".html") || activeFile.name.toLowerCase().endsWith(".htm")) {
+        setHtmlPreviewTarget(activeFile.path);
+      }
     }
   }, [activeFilePath]);
 
@@ -848,78 +984,217 @@ export default function App() {
     setMatchCount(null);
   };
 
-  // AI Copilot Actions
-  const handleSendCopilotMessage = async (e?: React.FormEvent) => {
-    if (e) e.preventDefault();
-    if (!copilotInput.trim()) return;
+  // Apply a proposed Agent file change (create, update, or delete)
+  const handleApplyAgentFileChange = (change: AgentFileChange) => {
+    const normPath = change.path.startsWith("/") ? change.path : `/${change.path}`;
 
-    const userText = copilotInput.trim();
-    setCopilotMessages(prev => [...prev, { role: "user", content: userText }]);
-    setCopilotInput("");
-    setIsAiLoading(true);
+    if (change.action === "delete") {
+      handleDeleteFile(normPath);
+      return;
+    }
 
-    try {
-      const response = await fetch("/api/copilot/chat", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          messages: [...copilotMessages.slice(-8), { role: "user", content: userText }],
-          currentFile: activeFile ? { name: activeFile.name, content: activeFile.content } : null,
-          codeSelection: selectedCodeSegment || null
-        })
-      });
-
-      const data = await response.json();
-      if (data.error) {
-        setCopilotMessages(prev => [...prev, { role: "assistant", content: `**Error:** ${data.error}` }]);
-      } else {
-        setCopilotMessages(prev => [...prev, { role: "assistant", content: data.text }]);
+    setFiles((prev) => {
+      const next = [...prev];
+      // Ensure parent folders exist in virtual file tree
+      const parts = normPath.split("/").filter(Boolean);
+      let acc = "";
+      for (let i = 0; i < parts.length - 1; i++) {
+        acc += "/" + parts[i];
+        if (!next.some((f) => f.path === acc)) {
+          next.push({
+            path: acc,
+            name: parts[i],
+            isFolder: true,
+            content: "",
+            isOpen: true,
+          });
+        }
       }
-    } catch (err) {
-      setCopilotMessages(prev => [...prev, { role: "assistant", content: "**Offline/Communication Error:** Could not contact Apollo Server. Make sure server is listening." }]);
-    } finally {
-      setIsAiLoading(false);
+
+      const existingIdx = next.findIndex((f) => f.path === normPath);
+      if (existingIdx !== -1) {
+        next[existingIdx] = { ...next[existingIdx], content: change.newContent };
+      } else {
+        next.push({
+          path: normPath,
+          name: normPath.split("/").pop() || normPath,
+          isFolder: false,
+          content: change.newContent,
+        });
+      }
+      return next;
+    });
+
+    if (!openTabs.includes(normPath)) {
+      setOpenTabs((prev) => [...prev, normPath]);
+    }
+    setActiveFilePath(normPath);
+
+    if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
+      wsRef.current.send(
+        JSON.stringify({
+          type: "file:change",
+          payload: { filePath: normPath, content: change.newContent },
+        })
+      );
     }
   };
 
-  // Perform Gemini Smart auto-fix
+  // Revert an applied Agent file change
+  const handleRevertAgentFileChange = (change: AgentFileChange) => {
+    const normPath = change.path.startsWith("/") ? change.path : `/${change.path}`;
+    if (change.action === "create") {
+      handleDeleteFile(normPath);
+      return;
+    }
+
+    setFiles((prev) => {
+      const existing = prev.some((f) => f.path === normPath);
+      if (existing) {
+        return prev.map((f) => (f.path === normPath ? { ...f, content: change.oldContent } : f));
+      }
+      return [
+        ...prev,
+        {
+          path: normPath,
+          name: normPath.split("/").pop() || normPath,
+          isFolder: false,
+          content: change.oldContent,
+        },
+      ];
+    });
+
+    if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
+      wsRef.current.send(
+        JSON.stringify({
+          type: "file:change",
+          payload: { filePath: normPath, content: change.oldContent },
+        })
+      );
+    }
+  };
+
+  // Insert code snippet at cursor or replace active file from Agent code block
+  const handleInsertCodeAtCursor = (code: string) => {
+    if (!activeFile || activeFile.isFolder) return;
+    const textarea = textareaRef.current;
+    if (!textarea) {
+      handleContentChange(activeFile.content + "\n" + code);
+      return;
+    }
+    const start = textarea.selectionStart ?? activeFile.content.length;
+    const end = textarea.selectionEnd ?? start;
+    const updated =
+      activeFile.content.slice(0, start) + code + activeFile.content.slice(end);
+    handleContentChange(updated);
+  };
+
+  const handleReplaceActiveFile = (code: string) => {
+    if (!activeFile || activeFile.isFolder) return;
+    handleContentChange(code);
+  };
+
+  // Perform Gemini Smart auto-fix on a diagnostic and log reversible diff in Agent panel
   const handleAutoFixDiagnostic = async (errorMsg: LinterMessage) => {
     if (!activeFile) return;
-    setIsAiLoading(true);
-    setCopilotMessages(prev => [...prev, { 
-      role: "assistant", 
-      content: `⚡ **Gemini Auto-Fix:** Analyzing "${errorMsg.message}" on line ${errorMsg.line}...` 
-    }]);
+    setIsCopilotOpen(true);
+    setActiveCopilotTab("ai");
+
+    const msgId = `autofix_${Date.now()}`;
+    setCopilotMessages((prev) => [
+      ...prev,
+      {
+        id: msgId,
+        role: "assistant",
+        mode: "agent",
+        content: "",
+        isStreaming: true,
+        toolSteps: [
+          {
+            id: `step_${Date.now()}`,
+            name: "propose_file_edit",
+            args: { path: activeFile.path },
+            summary: `Fixing Line ${errorMsg.line}: ${errorMsg.message}`,
+            status: "running",
+          },
+        ],
+      },
+    ]);
 
     try {
+      const oldContent = activeFile.content;
       const response = await fetch("/api/copilot/autofix", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           fileName: activeFile.name,
           fileContent: activeFile.content,
-          errorDetails: `Line ${errorMsg.line}: ${errorMsg.message} - Source: ${errorMsg.source}`
-        })
+          errorDetails: `Line ${errorMsg.line}: ${errorMsg.message} - Source: ${errorMsg.source}`,
+        }),
       });
 
       const data = await response.json();
-      if (data.fixedCode) {
-        setFiles(prev => prev.map(f => f.path === activeFilePath ? { ...f, content: data.fixedCode } : f));
-        setCopilotMessages(prev => [
-          ...prev, 
-          { 
-            role: "assistant", 
-            content: `✨ **System Repaired!**\n\n${data.explanation || "No comments offered."}` 
-          }
-        ]);
-      } else if (data.error) {
-        alert("Autofix Error: " + data.error);
+      if (!response.ok || data.error) {
+        throw new Error(data.error || "Autofix request failed");
       }
-    } catch (err) {
-      alert("Autofix offline. Please set your GEMINI_API_KEY inside the dashboard settings.");
-    } finally {
-      setIsAiLoading(false);
+
+      if (data.fixedCode) {
+        const changeObj: AgentFileChange = {
+          id: `chg_${Date.now()}`,
+          action: "update",
+          path: activeFile.path,
+          oldContent,
+          newContent: data.fixedCode,
+          summary: `Fix line ${errorMsg.line}: ${errorMsg.message}`,
+          status: "applied",
+        };
+        handleApplyAgentFileChange(changeObj);
+        setCopilotMessages((prev) =>
+          prev.map((m) =>
+            m.id === msgId
+              ? {
+                  ...m,
+                  isStreaming: false,
+                  content: data.explanation || "Fixed diagnostic issue.",
+                  changes: [changeObj],
+                  toolSteps: (m.toolSteps || []).map((s) => ({
+                    ...s,
+                    status: "done",
+                    summary: `Applied fix to ${activeFile.path}`,
+                  })),
+                }
+              : m
+          )
+        );
+      }
+    } catch (err: any) {
+      setCopilotMessages((prev) =>
+        prev.map((m) =>
+          m.id === msgId
+            ? {
+                ...m,
+                isStreaming: false,
+                error: err?.message || "Autofix failed. Please verify GEMINI_API_KEY in Settings > Secrets.",
+                toolSteps: (m.toolSteps || []).map((s) => ({
+                  ...s,
+                  status: "error",
+                })),
+              }
+            : m
+        )
+      );
     }
+  };
+
+  const handleAutoFixAllDiagnostics = () => {
+    if (!activeFile || diagnostics.length === 0) return;
+    setIsCopilotOpen(true);
+    setActiveCopilotTab("ai");
+    setAgentTriggerPrompt({
+      id: `fixall_${Date.now()}`,
+      mode: "agent",
+      prompt: `Fix all ${diagnostics.length} diagnostic issue(s) in ${activeFile.path} and run run_lint_check to verify zero errors remain.`,
+    });
   };
 
   // Broadcast peer message
@@ -1291,6 +1566,31 @@ export default function App() {
 
         {/* Global Toolbar */}
         <div className="flex items-center space-x-2">
+          {files.some(f => !f.isFolder && (f.name.toLowerCase().endsWith(".html") || f.name.toLowerCase().endsWith(".htm"))) && (
+            <button
+              title="Toggle Live HTML Browser Preview (Ctrl+Shift+H)"
+              onClick={() => {
+                if (!htmlPreviewTarget) {
+                  const html = files.find(f => !f.isFolder && (f.name.toLowerCase().endsWith(".html") || f.name.toLowerCase().endsWith(".htm")));
+                  if (html) setHtmlPreviewTarget(html.path);
+                }
+                setHtmlPreviewOpen(prev => !prev);
+              }}
+              className={`flex items-center space-x-1.5 px-2.5 py-1 text-xs rounded border transition cursor-pointer ${
+                htmlPreviewOpen 
+                  ? "bg-sky-500/20 text-sky-400 border-sky-500/40 font-bold shadow-xs" 
+                  : "text-slate-300 hover:text-white bg-[#282c34] hover:bg-slate-700/80 border-[#181a1f]"
+              }`}
+              id="toolbar-btn-html-preview"
+            >
+              <Globe className="w-3.5 h-3.5 text-sky-400" />
+              <span className="hidden sm:inline font-sans">HTML Preview</span>
+              {htmlPreviewOpen && (
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse ml-0.5" />
+              )}
+            </button>
+          )}
+
           <button
             title="Open Interactive Settings Panel"
             onClick={() => openFileOrConfig("settings")}
@@ -1343,6 +1643,11 @@ export default function App() {
               onDeleteFile={handleDeleteFile}
               onRenameFile={handleRenameFile}
               onToggleFolder={handleToggleFolder}
+              onPreviewHtml={(path) => {
+                setHtmlPreviewTarget(path);
+                setHtmlPreviewLayout("split-right");
+                setHtmlPreviewOpen(true);
+              }}
             />
           </div>
         )}
@@ -1431,9 +1736,14 @@ export default function App() {
                     {/* Editor Mode Selector */}
                     <div className="flex items-center space-x-1 pl-3 border-l border-slate-850/80 ml-3 shrink-0">
                       <button
-                        onClick={() => setEditorMode("text")}
+                        onClick={() => {
+                          setEditorMode("text");
+                          if (htmlPreviewLayout === "full") {
+                            setHtmlPreviewOpen(false);
+                          }
+                        }}
                         className={`px-2 py-0.5 rounded text-[10px] font-bold transition flex items-center space-x-1 cursor-pointer ${
-                          editorMode === "text" 
+                          editorMode === "text" && !(htmlPreviewOpen && htmlPreviewLayout === "full")
                             ? "bg-slate-800/90 text-sky-400 border border-slate-700/50" 
                             : "hover:bg-slate-800/40 text-slate-500"
                         }`}
@@ -1444,7 +1754,10 @@ export default function App() {
                       </button>
                       
                       <button
-                        onClick={() => setEditorMode("hex")}
+                        onClick={() => {
+                          setEditorMode("hex");
+                          setHtmlPreviewOpen(false);
+                        }}
                         className={`px-2 py-0.5 rounded text-[10px] font-bold transition flex items-center space-x-1 cursor-pointer ${
                           editorMode === "hex" 
                             ? "bg-slate-800/90 text-yellow-500 border border-slate-700/50" 
@@ -1455,10 +1768,82 @@ export default function App() {
                         <Binary className="w-3 h-3" />
                         <span>Hex Editor</span>
                       </button>
+
+                      {/* Live HTML Preview Selector Buttons */}
+                      {(isHtmlFile || htmlPreviewOpen) && (
+                        <>
+                          <div className="w-[1px] h-3.5 bg-slate-800 mx-1" />
+                          <button
+                            onClick={() => {
+                              setHtmlPreviewTarget(isHtmlFile ? activeFile.path : (htmlPreviewTarget || "/index.html"));
+                              if (htmlPreviewOpen && htmlPreviewLayout === "split-right") {
+                                setHtmlPreviewOpen(false);
+                              } else {
+                                setHtmlPreviewLayout("split-right");
+                                setHtmlPreviewOpen(true);
+                                setEditorMode("text");
+                              }
+                            }}
+                            className={`px-2 py-0.5 rounded text-[10px] font-bold transition flex items-center space-x-1 cursor-pointer ${
+                              htmlPreviewOpen && htmlPreviewLayout === "split-right"
+                                ? "bg-sky-500/20 text-sky-400 border border-sky-500/40 shadow-xs"
+                                : "hover:bg-slate-800/60 text-slate-400 hover:text-sky-300"
+                            }`}
+                            title="Side-by-side: Code on left, Live HTML Preview on right (Ctrl+Shift+H)"
+                          >
+                            <Columns className="w-3 h-3 text-sky-400" />
+                            <span>Split Preview</span>
+                          </button>
+
+                          <button
+                            onClick={() => {
+                              setHtmlPreviewTarget(isHtmlFile ? activeFile.path : (htmlPreviewTarget || "/index.html"));
+                              if (htmlPreviewOpen && htmlPreviewLayout === "full") {
+                                setHtmlPreviewOpen(false);
+                              } else {
+                                setHtmlPreviewLayout("full");
+                                setHtmlPreviewOpen(true);
+                              }
+                            }}
+                            className={`px-2 py-0.5 rounded text-[10px] font-bold transition flex items-center space-x-1 cursor-pointer ${
+                              htmlPreviewOpen && htmlPreviewLayout === "full"
+                                ? "bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 shadow-xs"
+                                : "hover:bg-slate-800/60 text-slate-400 hover:text-emerald-300"
+                            }`}
+                            title="Full screen HTML browser preview pane"
+                          >
+                            <Globe className="w-3 h-3 text-emerald-400" />
+                            <span>Full Preview</span>
+                          </button>
+                        </>
+                      )}
                     </div>
                   </div>
 
                   <div className="flex items-center space-x-3 text-slate-500">
+                    {/* Companion HTML Preview Button for CSS/JS */}
+                    {!isHtmlFile && files.some(f => !f.isFolder && (f.name.toLowerCase().endsWith(".html") || f.name.toLowerCase().endsWith(".htm"))) && (
+                      <button
+                        onClick={() => {
+                          const html = files.find(f => !f.isFolder && (f.name.toLowerCase().endsWith(".html") || f.name.toLowerCase().endsWith(".htm")));
+                          if (html) {
+                            setHtmlPreviewTarget(html.path);
+                            setHtmlPreviewLayout("split-right");
+                            setHtmlPreviewOpen(prev => !prev);
+                          }
+                        }}
+                        className={`font-semibold cursor-pointer flex items-center space-x-1 px-1.5 py-0.5 rounded text-[11px] transition ${
+                          htmlPreviewOpen 
+                            ? "text-sky-400 bg-sky-500/10 border border-sky-500/30" 
+                            : "hover:text-sky-300 text-slate-400"
+                        }`}
+                        title="Open HTML Preview alongside this code to inspect live effects"
+                      >
+                        <Globe className="w-3 h-3 text-sky-400" />
+                        <span>{htmlPreviewOpen ? "Close HTML Preview" : "Preview with HTML"}</span>
+                      </button>
+                    )}
+
                     <button 
                       onClick={handleFormatCode}
                       className="hover:text-amber-300 font-semibold cursor-pointer flex items-center space-x-1"
@@ -1471,44 +1856,105 @@ export default function App() {
                 </div>
 
                 {/* Integrated custom editor screen */}
-                <div className="flex-1 flex overflow-hidden min-h-0">
-                  {/* Number lines helper gutter */}
-                  {editorMode === "text" && (
-                    <div className={`w-12 pt-4 px-2 select-none text-right font-mono text-[11px] leading-relaxed shrink-0 border-r ${style.border} bg-[#282c34]/20 text-slate-600`}>
-                      {activeFile.content.split("\n").map((_, i) => (
-                        <div key={i} className="h-5 overflow-hidden">
-                          {i + 1}
+                <div 
+                  id="editor-split-container"
+                  className="flex-1 flex overflow-hidden min-h-0 relative"
+                >
+                  {htmlPreviewOpen && htmlPreviewLayout === "full" && targetHtmlFile ? (
+                    <HtmlPreview
+                      file={targetHtmlFile}
+                      files={files}
+                      theme={theme}
+                      style={style}
+                      onClose={() => setHtmlPreviewOpen(false)}
+                      layout="full"
+                      onChangeLayout={(m) => setHtmlPreviewLayout(m)}
+                      onUpdateFileContent={(p, c) => {
+                        setFiles(prev => prev.map(f => f.path === p ? { ...f, content: c } : f));
+                      }}
+                    />
+                  ) : (
+                    <div className={`flex-1 flex ${htmlPreviewOpen && htmlPreviewLayout === "split-bottom" ? "flex-col" : "flex-row"} overflow-hidden min-h-0`}>
+                      {/* Code Editor section */}
+                      <div 
+                        className="flex overflow-hidden min-h-0 min-w-[200px]"
+                        style={{
+                          flex: htmlPreviewOpen ? `0 0 ${splitRatio}%` : "1 1 100%"
+                        }}
+                      >
+                        {/* Number lines helper gutter */}
+                        {editorMode === "text" && (
+                          <div className={`w-12 pt-4 px-2 select-none text-right font-mono text-[11px] leading-relaxed shrink-0 border-r ${style.border} bg-[#282c34]/20 text-slate-600`}>
+                            {activeFile.content.split("\n").map((_, i) => (
+                              <div key={i} className="h-5 overflow-hidden">
+                                {i + 1}
+                              </div>
+                            ))}
+                          </div>
+                        )}
+
+                        {/* Standard user input textarea with Atom styled fonts */}
+                        <div className="flex-1 relative min-w-0">
+                          {editorMode === "hex" ? (
+                            <HexEditor
+                              value={activeFile.content}
+                              onChange={handleContentChange}
+                              theme={theme}
+                              style={style}
+                              fileName={activeFile.name}
+                            />
+                          ) : (
+                            <HighlightedEditor
+                              value={activeFile.content}
+                              onChange={handleContentChange}
+                              onSelect={handleTextareaSelect}
+                              fontFamily={fontFamily}
+                              fontSize={fontSize}
+                              tabLength={tabLength}
+                              wordWrap={wordWrap}
+                              theme={theme}
+                              style={style}
+                              textareaRef={textareaRef}
+                              fileName={activeFile.name}
+                            />
+                          )}
                         </div>
-                      ))}
+                      </div>
+
+                      {/* Split Draggable Resizer */}
+                      {htmlPreviewOpen && targetHtmlFile && (
+                        <div
+                          onMouseDown={() => setIsDraggingSplit(true)}
+                          className={`${
+                            htmlPreviewLayout === "split-bottom" 
+                              ? "h-1.5 w-full cursor-row-resize hover:bg-sky-500/50" 
+                              : "w-1.5 h-full cursor-col-resize hover:bg-sky-500/50"
+                          } bg-slate-900 border-x border-slate-800 shrink-0 transition-colors select-none z-10 flex items-center justify-center`}
+                          title="Drag to resize split ratio"
+                        >
+                          <div className={`${htmlPreviewLayout === "split-bottom" ? "w-8 h-0.5" : "w-0.5 h-8"} bg-slate-600 rounded-full`} />
+                        </div>
+                      )}
+
+                      {/* HTML Preview Pane (Side-by-Side or Stacked) */}
+                      {htmlPreviewOpen && targetHtmlFile && (
+                        <div className="flex-1 flex overflow-hidden min-h-0 min-w-[280px]">
+                          <HtmlPreview
+                            file={targetHtmlFile}
+                            files={files}
+                            theme={theme}
+                            style={style}
+                            onClose={() => setHtmlPreviewOpen(false)}
+                            layout={htmlPreviewLayout}
+                            onChangeLayout={(m) => setHtmlPreviewLayout(m)}
+                            onUpdateFileContent={(p, c) => {
+                              setFiles(prev => prev.map(f => f.path === p ? { ...f, content: c } : f));
+                            }}
+                          />
+                        </div>
+                      )}
                     </div>
                   )}
-
-                  {/* Standard user input textarea with Atom styled fonts */}
-                  <div className="flex-1 relative min-w-0">
-                    {editorMode === "hex" ? (
-                      <HexEditor
-                        value={activeFile.content}
-                        onChange={handleContentChange}
-                        theme={theme}
-                        style={style}
-                        fileName={activeFile.name}
-                      />
-                    ) : (
-                      <HighlightedEditor
-                        value={activeFile.content}
-                        onChange={handleContentChange}
-                        onSelect={handleTextareaSelect}
-                        fontFamily={fontFamily}
-                        fontSize={fontSize}
-                        tabLength={tabLength}
-                        wordWrap={wordWrap}
-                        theme={theme}
-                        style={style}
-                        textareaRef={textareaRef}
-                        fileName={activeFile.name}
-                      />
-                    )}
-                  </div>
                 </div>
 
                 {/* Diagnostics and linter pane */}
@@ -1523,12 +1969,21 @@ export default function App() {
                           {diagnostics.length} issues highlighted in active coding screen
                         </span>
                       </div>
-                      <button
-                        onClick={() => setDiagnosticsOpen(false)}
-                        className="p-1 hover:bg-slate-700 rounded text-slate-400 hover:text-white"
-                      >
-                        <X className="w-3.5 h-3.5" />
-                      </button>
+                      <div className="flex items-center space-x-2">
+                        <button
+                          onClick={handleAutoFixAllDiagnostics}
+                          className="px-2 py-0.5 bg-amber-500 hover:bg-amber-400 text-slate-950 rounded text-[10px] font-bold flex items-center space-x-1 cursor-pointer transition"
+                        >
+                          <Sparkles className="w-3 h-3" />
+                          <span>AI Fix All</span>
+                        </button>
+                        <button
+                          onClick={() => setDiagnosticsOpen(false)}
+                          className="p-1 hover:bg-slate-700 rounded text-slate-400 hover:text-white"
+                        >
+                          <X className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
                     </div>
 
                     <div className="flex-1 overflow-y-auto custom-scrollbar p-2 space-y-1">
@@ -1611,7 +2066,13 @@ export default function App() {
 
         {/* Right Side AI Copilot / Co-authors Collaboration Panel */}
         {isCopilotOpen && (
-          <div style={{ width: `${copilotWidth}px` }} className="border-l border-[#181a1f] bg-[#21252b] flex flex-col h-full shrink-0 font-sans">
+          <div style={{ width: `${copilotWidth}px` }} className="border-l border-[#181a1f] bg-[#21252b] flex flex-col h-full shrink-0 font-sans relative">
+            {/* Resizable Left Edge Drag Handle */}
+            <div
+              onMouseDown={() => setIsDraggingCopilot(true)}
+              className="absolute left-0 top-0 bottom-0 w-1 cursor-col-resize hover:bg-amber-500/60 z-20 transition-colors"
+              title="Drag to resize AI Agent panel"
+            />
             {/* Header branding */}
             <div className="flex items-center justify-between px-3 py-2 border-b border-[#181a1f] bg-[#21252b]">
               <div className="flex items-center space-x-2 text-slate-200">
@@ -1637,7 +2098,7 @@ export default function App() {
                     : "text-slate-500 hover:text-slate-300 bg-[#21252b]/50"
                 }`}
               >
-                🤖 COPILOT AI
+                🤖 AGENT AI
               </button>
               <button
                 type="button"
@@ -1668,7 +2129,7 @@ export default function App() {
                 type="button"
                 onClick={() => {
                   setActiveCopilotTab("circuitpython");
-                  setCopilotWidth(360); // expand sidebar dynamically for visualizer UI
+                  setCopilotWidth(380); // expand sidebar dynamically for visualizer UI
                 }}
                 className={`flex-1 py-2.5 text-center transition tracking-wider flex items-center justify-center space-x-1 ${
                   activeCopilotTab === "circuitpython"
@@ -1682,79 +2143,21 @@ export default function App() {
 
             {/* TAB CONTENTS BRANDED AND SPACED ACCORDING TO DESIGN PRINCIPLES */}
             {activeCopilotTab === "ai" && (
-              <>
-                {/* Conversation list */}
-                <div className="flex-1 overflow-y-auto p-3.5 space-y-4 custom-scrollbar bg-[#1e2229]">
-                  {copilotMessages.map((msg, index) => (
-                    <div 
-                      key={index}
-                      className={`flex flex-col space-y-1 ${
-                        msg.role === "user" ? "items-end" : "items-start"
-                      }`}
-                    >
-                      <span className="text-[10px] text-slate-500 font-semibold font-mono">
-                        {msg.role === "user" ? "YOU" : "ATOM COPILOT"}
-                      </span>
-                      <div 
-                        className={`p-3 rounded-lg text-xs leading-relaxed max-w-[95%] shadow-sm ${
-                          msg.role === "user" 
-                            ? "bg-blue-600/95 text-white" 
-                            : "bg-[#282c34] text-slate-300 border border-slate-800"
-                        }`}
-                      >
-                        {/* Render helper text line-by-line supporting simple code markdown highlight */}
-                        {msg.content.split("\n").map((line, lineIdx) => {
-                          if (line.startsWith("###")) {
-                            return <h4 key={lineIdx} className="font-bold text-white mt-2 first:mt-0 mb-1">{line.slice(3).trim()}</h4>;
-                          }
-                          if (line.startsWith("```")) {
-                            return null; // drop markdown blocks block wrapper inside text rendering
-                          }
-                          if (line.startsWith("- ")) {
-                            return <li key={lineIdx} className="ml-3 list-disc my-0.5">{line.slice(2)}</li>;
-                          }
-                          return <p key={lineIdx} className="my-1 first:mt-0 break-words">{line}</p>;
-                        })}
-                      </div>
-                    </div>
-                  ))}
-                  {isAiLoading && (
-                    <div className="flex items-center space-x-2 text-xs text-slate-400 animate-pulse py-2">
-                      <div className="w-2 h-2 bg-amber-400 rounded-full animate-bounce" />
-                      <span>Gemini is synthesizing code...</span>
-                    </div>
-                  )}
-                </div>
-
-                {/* Highlighted text warning indicator */}
-                {selectedCodeSegment && (
-                  <div className="bg-slate-900 border-t border-[#181a1f] p-2 text-[10px] text-amber-300 leading-normal font-sans">
-                    💡 Selected <strong className="font-mono text-white">{selectedCodeSegment.length} chars</strong> will be included in the next inquiry context.
-                  </div>
-                )}
-
-                {/* Input box */}
-                <form onSubmit={handleSendCopilotMessage} className="p-2 border-t border-[#181a1f] bg-[#21252b]">
-                  <div className="flex items-center space-x-1.5 bg-slate-950 p-1 rounded-md border border-slate-800">
-                    <input
-                      type="text"
-                      placeholder="Ask Gemini code advice..."
-                      value={copilotInput}
-                      onChange={(e) => setCopilotInput(e.target.value)}
-                      className="w-full bg-transparent text-xs text-white px-2 py-1 outline-none"
-                      id="copilot-input-box"
-                    />
-                    <button
-                      type="submit"
-                      disabled={isAiLoading || !copilotInput.trim()}
-                      className="bg-amber-500 hover:bg-amber-400 text-slate-950 p-1.5 rounded-md transition select-none shrink-0 disabled:bg-slate-800 disabled:text-slate-500 cursor-pointer"
-                      id="copilot-btn-submit"
-                    >
-                      <Sparkles className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
-                </form>
-              </>
+              <AgentCopilot
+                files={files}
+                activeFile={activeFile}
+                selectedCodeSegment={selectedCodeSegment}
+                diagnostics={diagnostics}
+                messages={copilotMessages}
+                setMessages={setCopilotMessages}
+                onApplyFileChange={handleApplyAgentFileChange}
+                onRevertFileChange={handleRevertAgentFileChange}
+                onOpenFile={handleSelectFile}
+                onInsertAtCursor={handleInsertCodeAtCursor}
+                onReplaceActiveFile={handleReplaceActiveFile}
+                externalTriggerPrompt={agentTriggerPrompt}
+                onClearExternalTrigger={() => setAgentTriggerPrompt(null)}
+              />
             )}
 
             {activeCopilotTab === "peers" && (

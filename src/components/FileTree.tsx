@@ -11,7 +11,8 @@ import {
   Edit,
   FileCode,
   FileJson,
-  FileText
+  FileText,
+  Globe
 } from "lucide-react";
 import { VirtualFile } from "../types";
 
@@ -23,6 +24,7 @@ interface FileTreeProps {
   onDeleteFile: (path: string) => void;
   onRenameFile: (oldPath: string, newPath: string) => void;
   onToggleFolder: (path: string) => void;
+  onPreviewHtml?: (path: string) => void;
 }
 
 export default function FileTree({
@@ -32,7 +34,8 @@ export default function FileTree({
   onCreateFile,
   onDeleteFile,
   onRenameFile,
-  onToggleFolder
+  onToggleFolder,
+  onPreviewHtml
 }: FileTreeProps) {
   const [activeInput, setActiveInput] = useState<{ parentPath: string; isFolder: boolean } | null>(null);
   const [newItemName, setNewItemName] = useState("");
@@ -188,6 +191,19 @@ export default function FileTree({
                   <FolderPlus className="w-3 h-3" />
                 </button>
               </>
+            )}
+            {onPreviewHtml && !node.isFolder && (node.name.toLowerCase().endsWith(".html") || node.name.toLowerCase().endsWith(".htm")) && (
+              <button
+                title="Preview HTML in Live Browser"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onPreviewHtml(node.path);
+                }}
+                className="p-0.5 hover:text-sky-300 text-sky-400 hover:bg-slate-700 rounded transition"
+                id={`btn-preview-${node.path.replace(/\//g, "-")}`}
+              >
+                <Globe className="w-3 h-3" />
+              </button>
             )}
             <button
               title="Rename"
