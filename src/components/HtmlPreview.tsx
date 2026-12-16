@@ -256,7 +256,8 @@ export default function HtmlPreview({
     if (!jsPrompt.trim() || !iframeRef.current?.contentWindow) return;
     try {
       const code = jsPrompt.trim();
-      const result = iframeRef.current.contentWindow.eval(code);
+      const win = iframeRef.current.contentWindow as Window & { eval: (script: string) => unknown };
+      const result = win.eval(code);
       setLogs(prev => [
         ...prev,
         {

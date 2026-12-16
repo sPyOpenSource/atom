@@ -87,6 +87,13 @@ function formatGeminiError(err: any): { status: number; message: string } {
       message: `Model "${MODEL_ID}" was not found or is unavailable: ${raw}`,
     };
   }
+  if (statusCode === 503 || raw.includes("UNAVAILABLE") || raw.includes("high demand")) {
+    return {
+      status: 503,
+      message:
+        "The Gemini model is temporarily experiencing high demand (503). Please try again in a moment.",
+    };
+  }
   return { status: 500, message: raw || "Internal AI agent error" };
 }
 
@@ -765,7 +772,13 @@ app.post("/api/copilot/agent", async (req, res) => {
 
     const settingsManager = SettingsManager.inMemory({
       compaction: { enabled: false },
-      retry: { enabled: true, maxRetries: 2, baseDelayMs: 600, maxAgentDelayMs: 4000 },
+      retry: {
+        enabled: true,
+        maxRetries: 2,
+        baseDelayMs: 600,
+        maxAgentDelayMs: 4000,
+        provider: { maxRetries: 1, maxRetryDelayMs: 2500 },
+      },
     });
 
     const resourceLoader = new DefaultResourceLoader({
@@ -1517,7 +1530,7 @@ async function start() {
   } else {
     const distPath = path.join(process.cwd(), "dist");
     app.use(express.static(distPath));
-    app.get("*", (req, res) => {
+    app.get("/{*splat}", (_req, res) => {
       res.sendFile(path.join(distPath, "index.html"));
     });
     console.log("Serving production build from dist.");
